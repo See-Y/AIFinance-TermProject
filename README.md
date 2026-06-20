@@ -1,63 +1,31 @@
-# 사회초년생 단기 재무목표 현실성 진단 시스템
+# 사회초년생 다목표 재무계획 — 자연어 autoformulation × GBWM
 
-> IE412 (AI Finance) Term Project · 한국어 입력 · 원화(KRW)
+> IE412 (AI Finance) Term Project. **현행 연구 정의는 `docs/PROJECT.md` 가 단일 출처다.**
+> (연구 방향을 여러 번 조정했고, 옛 설계·실험 프레이밍은 `legacy/`로 보관했다.)
 
-자연어로 말한 재무 목표("내년 여름까지 2천만 원 모으고 싶어")를 **로컬 SLM이 형식 DSL로 번역**하고,
-**결정론적 validator·자가수정 루프**로 교정한 뒤, **목표기반 자산관리(GBWM) 도달확률 엔진**으로
-목표별 실현가능성을 *달성가능 / 조건부 / 비현실적* 으로 진단한다.
+## 한 줄 정의
+사회초년생(young/retail)의 **다목표 goal-based wealth management(GBWM)** 문제를, 지저분한 자연어에서
+**자동 형식화(autoformulation)** 해 **결정론적 GBWM 솔버**로 푼다. 텀프로젝트의 초점은 *새 방법 발명이
+아니라*, 기존 autoformulation을 retail 다목표 GBWM에 결합하고 **입력 복잡도에 따른 번역 정확도·실패모드를
+탐색**하는 것.
 
-**핵심 원칙:** LLM은 번역·설명만 담당하고, 모든 수치 판단은 결정론 엔진이 한다 →
-LLM의 **과낙관(unsafe-optimism)을 구조적으로 차단**한다.
+## 문서 (여기부터)
+- **`docs/PROJECT.md`** — 현행 목표·RQ·파이프라인·측정·미결정·다음단계 (★ 시작점)
+- `docs/prior_art.md` — 선행연구·신규성(통합·응용)
+- `docs/DESIGN.md` — 결정론 GBWM 솔버 설계
+- `docs/RESEARCH.md` — 관련연구·이론 앵커 · `docs/paper_draft.md` — 논문 초안(프레이밍 갱신 예정)
+- `docs/appendix/` — 청년정책·연구로그·과제명세
 
----
+## 코드 (형식 확정 후 정리 예정)
+- **솔버**: `code/v2/{engine,dp,assets,youth,config,metrics}` + `code/v2/calibrate.py`(실데이터 μ/Σ)
+- **번역/autoformulation 후보**: `code/v3/{compiler,nodes,diagnostics,prompt,engine_v3}`, `code/v2/slm.py`
+- 구 over-optimism 3-arm 프레이밍 코드/실험은 GBWM 형식·autoformulation 기법 확정 후 `legacy/`로 정리.
 
-## 30초 요약
-
-```
-한국어 입력
-  → [LLM 번역(문법제약)] → DSL 후보
-  → [validator + 자가수정 루프(최대 3회)]
-  → [결정론 엔진: CMA μ + Ledoit–Wolf Σ → 우선순위 순차 Backward DP]
-  → 목표별 도달확률 P(W_T ≥ G) → 판정 + 조정안
-  → [LLM 설명(숫자 생성 금지)]
-```
-
-**핵심 결과 (3-arm 비교, n=300, gemma4:12b):** DSL+자가수정 층이 과낙관을 0으로 낮춘다.
-
-| Arm | 정확도 | 과낙관율(unsafe-optimism) |
-|---|---|---|
-| A. 순수 LLM | 0.77 | 0.19 |
-| B. LLM→엔진 직결 | 0.81 | 0.07 |
-| C. 제안(DSL+자가수정) | **1.00** | **0.00** |
-
-(McNemar C vs A/B 모두 p≈4e-13. 적대적 평가셋·다중시드 결과는 `docs/EXPERIMENTS.md` 참고.)
-
----
-
-## 빠른 시작
-
+## 빠른 점검
 ```bash
-# 1) 로컬 모델 (RTX 4070 12GB 권장)
-ollama pull gemma4:12b
-
-# 2) E2E 데모: 입력 → 번역 → 검증·자가수정 → 진단
-python code/run_slm_demo.py gemma4:12b
-
-# 3) 테스트 (118개 통과)
-pytest
-
-# 4) 실험
-python experiments/run_engine.py                  # 엔진 실험 E3~E5 (CPU, 모델 불필요)
-python experiments/run_3arm.py gemma4:12b         # 3-arm A/B/C
-python experiments/run_multiseed.py gemma4:12b adv 5   # 적대적셋 5시드
+pytest            # 현 코드 테스트
 ```
 
----
-
-## 폴더 지도
-
-| 경로 | 내용 |
-|---|---|
-| `code/v2/` | **캐논 시스템** (실제 구현). 아래 "코드 맵" 참고. |
-| `code/run_slm_demo.py` | 입력→진단 E2E 데모 실행 스크립트 |
-| `experiments/` | 실험 러너(`run_3arm`·`
+## 현황
+방향 확정: **autoformulation × retail 다목표 GBWM 탐색 연구**. 다음 단계 = 딥리서치로 GBWM 정식화(DP vs LP)와
+autoformulation 기법을 확정 → 코드 정리 → 복잡도별 케이스 생성 → 탐색 실험. 상세 `docs/PROJECT.md`.
