@@ -57,7 +57,7 @@ def diagnose(engine_input):
         out = dict(base_out)
         for (amt, t) in reserved:
             out[t] = out.get(t, 0.0) + amt        # 상위 우선순위 목표를 부채로 예약
-        p = dpmod.reach_probability(W0, contrib, T, G, ports, out)
+        p = dpmod.reach_probability(W0, contrib, T, G, ports, out, grid_n=180, quad_n=5)
         results.append({"label": g["label"], "priority": g["priority"],
                         "p_reach": round(p, 4), "verdict": _verdict(p)})
         reserved.append((G, T))
