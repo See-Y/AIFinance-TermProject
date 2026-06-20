@@ -26,14 +26,15 @@ GBWM에 결합하고, 입력 복잡도에 따른 번역 정확도·실패모드�
 - "LLM 과낙관 차단"을 **결과로 측정**(솔버는 당연히 과낙관 안 함 = 동어반복). 동기로만 한 줄.
 - SOTA autoformulation을 **이긴다는 주장**.
 
-## 미결정 (다음 결정 — 딥리서치 후)
-1. **GBWM 형식**: Das-Ostrov **DP**(도달확률, 현 `engine.py`) vs Kim-Lee **LP 목표계획**(autoformulation 문헌과 정합·교수 정식화).
-2. **autoformulation 표현**: 대수모델(Pyomo/CVXPY) vs 도메인 DSL(현 `code/v3`) vs 직접 코드. ※ DSL은 한 방법일 뿐, 집착 금지.
+## 형식 확정 (딥리서치 완료 — 상세 `gbwm_autoformulation.md`)
+1. **GBWM 형식 = Das-Ostrov DP** (현 `engine.py` 유지). 근거: 직관적 확률출력 P(W_T≥G)·고정 포트폴리오 라이브러리 정합·**LLM이 모델을 안 짜 취약성 낮음**·1D 격자라 고속. (Kim-Lee LP는 시나리오트리·비예측제약이라 LLM·계산 부담↑ → 미채택.)
+2. **autoformulation = 스키마-IR(도메인 DSL) + 슬롯필링** (현 `code/v3` 유지). 근거: 파싱/실행 분리로 코드생성 오류 회피·작은 로컬 LLM 적합·검증→명확화질문 통합 (= paradigm (b), NL4Opt logical-form 계열).
+> ★ 정직 주의: LLM은 최적화 *모델을 합성하지 않고* 고정 GBWM-DP **스키마를 채운다**(파라메트릭/의미파싱 autoformulation). 발표·보고서에 "모델 생성" 아닌 "스키마 채우기"로 기술.
 
 ## 신규성 (정직)
 메커니즘(NL→형식→솔버+자가수정)은 **autoformulation으로 이미 확립**. 우리 기여 = *우리가 조사한 범위에서*,
 **잠금-유동성 정책상품을 포함한 retail 다목표 GBWM으로 autoformulation을 좁혀 실증한 첫 사례**(통합·응용).
-상세는 `docs/prior_art.md`.
+상세는 `docs/prior_art.md`. (딥리서치 확인: autoformulation 벤치마크는 OR 문제뿐 — GBWM-DP/다기간 재무계획 부재 → 빈칸 재확인.)
 
 ## 코드 현황 (형식 확정 후 정리)
 - **KEEP(솔버)**: `code/v2/{engine,dp,assets,youth,config,metrics}` + `code/v2/calibrate`(실데이터 μ/Σ)
