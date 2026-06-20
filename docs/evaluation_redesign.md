@@ -5,6 +5,41 @@
 
 ---
 
+## 0. 핵심 결론: 무라벨(behavioral/metamorphic) 평가로 간다 (논문 정독 근거)
+
+CheckList(Ribeiro 2020, ACL best)·SelfCheckGPT(Manakul 2023, EMNLP)를 **PDF 본문까지 정독**한 결과:
+held-out accuracy(supervised)가 전부가 아니다. 대량의 인간 라벨 없이도 학문적으로 유의한 결과를 내는
+**확립된 무라벨 전통**이 있고, 우리 문제(=LLM 단독의 과낙관·비일관 입증)에 정확히 맞는다.
+
+- **CheckList** — 본문 확인:
+  - *MFT*: 템플릿으로 케이스를 구성하면 정답이 구성으로 자명("compute the model's failure rate").
+  - *INV(불변)*: 의미보존 변형→출력 불변. 원문 *"INVs allow testing on unlabeled data"* → **무라벨**.
+  - *DIR(방향)*: 알려진 방향 변형→출력이 그 방향(방향만 검사, 라벨 불필요).
+  - 지표 = **failure rate**(기대 행동 위반율).
+- **SelfCheckGPT** — 본문 확인: 같은 입력 N회 샘플의 *일관성*으로 zero-resource 환각 탐지
+  (*"for hallucinated facts, sampled responses diverge and contradict"*). 무라벨 지표를 *작은* 인간셋(WikiBio)
+  으로 AUC-PR 검증 → honest nuance: 무라벨 지표 + 소규모 인간 앵커로 지표 타당성만 확인.
+
+### 무라벨 4지표 (순환 0, 대량 라벨 불필요) — 새 헤드라인
+
+| 측정 | 정답 출처 | 근거 | A(LLM단독) vs B·C(엔진) |
+|---|---|---|---|
+| 과낙관 (MFT/산술) | 구성·산술로 자명 | CheckList MFT | A "가능" 오답 / B·C 정답 |
+| 패러프레이즈 불변 (INV) | 없음(불변식) | CheckList INV | A 출렁임 / B·C 불변 |
+| 단조성 (DIR) | 없음(방향) | CheckList DIR | A 위반(환각) / B·C 수학 준수 |
+| 자기일관성 | 없음(샘플 분산) | SelfCheckGPT | A 분산 큼 / B·C 분산 0 |
+
+> 단조성 위반("돈 늘렸는데 더 어렵다")은 정답이 없어도 명백한 버그/환각이고, 결정론 엔진은 절대 안 어긴다
+> → 엔진 가치의 *비순환* 증명. 인간 라벨은 **20~30 검증 앵커**로 축소(무라벨 지표↔인간 상관 확인용).
+
+**References(정독):** Ribeiro, Wu, Guestrin, Singh. *Beyond Accuracy: Behavioral Testing of NLP Models with
+CheckList.* ACL 2020 (Best Paper), arXiv:2005.04118. · Manakul, Liusie, Gales. *SelfCheckGPT: Zero-Resource
+Black-Box Hallucination Detection.* EMNLP 2023, arXiv:2303.08896.
+
+아래 §1~6은 이 무라벨 설계를 떠받치는 상세(오라클 검증·산술 확실=MFT·메타모픽=INV/DIR·합성 강등)다.
+
+---
+
 ## 1. 비판의 정확한 분해
 
 - **입력을 AI가 생성** = 표준(패러프레이즈 robustness). 문제 아님.
