@@ -6,6 +6,7 @@ generate_fn 주입(Ollama 또는 mock). 결과 JSON 저장.
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "..", "code"))
 from v2.arms import arm_plain, arm_direct, arm_ours
+from _progress import prog
 from v2 import metrics as M
 
 ROOT = os.path.join(HERE, "..")
@@ -23,7 +24,7 @@ def load(limit=None):
 def run(generate_fn, records=None, limit=None, text_key="canonical"):
     records = records or load(limit)
     gold, A, B, C = [], [], [], []
-    for r in records:
+    for r in prog(records, "3arm"):
         text = r.get("nl") or r.get(text_key)
         gold.append(r["class"])
         A.append(arm_plain(text, generate_fn))

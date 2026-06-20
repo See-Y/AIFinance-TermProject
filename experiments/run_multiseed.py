@@ -13,6 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.jo
 import run_3arm as A3
 import run_translation as TR
 from v2 import metrics as M
+from _progress import stage
 
 ROOT = os.path.join(HERE, "..")
 RES = os.path.join(HERE, "results"); os.makedirs(RES, exist_ok=True)
@@ -52,6 +53,7 @@ def run(model, dataset="adv", seeds=1, temperature=None):
         temperature = 0.0 if seeds == 1 else 0.7
     per_seed = []
     for s in range(seeds):
+        stage("seed %d/%d (temp=%.1f)" % (s + 1, seeds, temperature))
         if model == "mock":
             gen = _mock_gen
         else:

@@ -6,6 +6,7 @@ from v2.slm import make_translator
 from v2.parser import parse_dsl
 from v2.engine import diagnose
 from v2 import metrics as M
+from _progress import prog
 
 ROOT = os.path.join(HERE, "..")
 SC = os.path.join(ROOT, "data", "v2", "scenarios.jsonl")
@@ -33,7 +34,7 @@ def run(generate_fn, records=None, limit=None, text_key="canonical"):
     gold_parsed, pred_parsed = [], []
     valid = 0
     ex_hit = 0
-    for r in records:
+    for r in prog(records, "translate"):
         text = r.get("nl") or r.get(text_key)
         gp = parse_dsl(r["gold_dsl"])
         pd = parse_dsl(translate(text))

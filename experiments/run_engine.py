@@ -89,10 +89,13 @@ def exp_E5(recs, subsample=120):
 
 
 def main():
+    import sys
+    def _s(m): sys.stderr.write('>>> ' + m + '\n'); sys.stderr.flush()
     recs = load()
-    res = {"E3_cashflow_ablation": exp_E3(recs),
-           "E4_mpt_efficiency": exp_E4(),
-           "E5_sensitivity": exp_E5(recs)}
+    _s('E3 cashflow ablation...'); e3 = exp_E3(recs)
+    _s('E4 MPT efficiency...'); e4 = exp_E4()
+    _s('E5 sensitivity (subsample, reloads)...'); e5 = exp_E5(recs)
+    res = {"E3_cashflow_ablation": e3, "E4_mpt_efficiency": e4, "E5_sensitivity": e5}
     json.dump(res, open(os.path.join(RES, "engine_v2.json"), "w", encoding="utf-8"),
               ensure_ascii=False, indent=2)
     e3, e4, e5 = res["E3_cashflow_ablation"], res["E4_mpt_efficiency"], res["E5_sensitivity"]
