@@ -1,0 +1,88 @@
+# -*- coding: utf-8 -*-
+"""한국 청년 자산형성 정책상품 모델 (2026 기준).
+
+- 청년미래적금(future): 2026.6 신규. 3년(36개월) 만기, 월 최대 50만원, 정부기여금 매칭
+  (일반 6% / 우대 12%), 이자 비과세. 중도해지 시 정부기여금 환수 + 세제혜택 제한
+  (특별중도해지 사유 제외). 가입: 만 19~34세, 소득·가구중위 요건.
+- 청년도약계좌(leap): 2025 종료(기존 가입자 유지). 5년(60개월) 만기, 월 최대 70만원.
+
+유동성 제약(엔진 반영): 만기 전에는 정부기여금·비과세 혜택이 보장되지 않으므로(중도해지=환수),
+**만기 이상 horizon의 목표에만 정부지원 포함 자금이 인정**된다(보수적). 만기 전 단기 목표에는
+해당 자금이 잠겨 목표 충당에 쓸 수 없는 것으로 본다.
+
+출처: 금융위원회 보도자료, 서민금융진흥원, 나무위키/언론 정리(§design 문서에 URL).
+수치는 2026년 기준 조사값이며 최종 인용 전 공식 고시 재확인 필요.
+"""
+
+TAX_RATE = 0.154   # 이자소득세(비과세 혜택 상실 시 적용)
+
+PRODUCTS = {
+    "future": {   # 청년미래적금 (2026.6 신규)
+        "name": "청년미래적금",
+        "maturity_months": 36,
+        "monthly_cap": 500_000,
+        "match": {"일반": 0.06, "우대": 0.12},      # 정부기여금 = 납입액 × 매칭비율
+        "tax_free": True,
+        "age": (19, 34),
+        "income_limit": {"우대": 36_000_000, "일반": 60_000_000},
+        "household_pct": {"우대": 150, "일반": 200},  # 기준 중위소득 %
+        "base_annual": 0.035,                        # 계좌 기본 이자율(placeholder)
+    },
+    "leap": {     # 청년도약계좌 (2025 종료, 기존 가입자)
+        "name": "청년도약계좌",
+        "maturity_months": 60,
+        "monthly_cap": 700_000,
+        "match": {"일반": 0.03, "우대": 0.06},
+        "tax_free": True,
+        "age": (19, 34),
+        "income_limit": {"우대": 24_000_000, "일반": 75_000_000},
+        "household_pct": {"우대": 250, "일반": 250},
+        "base_annual": 0.035,
+    },
+}
+
+
+def eligibility(age, income, household_pct, product="future"):
+    """가입 자격 + 우대/일반 구분."""
+    p = PRODUCTS[product]
+    lo, hi = p["age"]
+    if not (lo <= age <= hi):
+        return {"eligible": False, "tier": None}
+    if income <= p["income_limit"]["우대"] and household_pct <= p["household_pct"]["우대"]:
+        return {"eligible": True, "tier": "우대"}
+    if income <= p["income_limit"]["일반"] and household_pct <= p["household_pct"]["일반"]:
+        return {"eligible": True, "tier": "일반"}
+    return {"eligible": False, "tier": None}
+
+
+def _annuity_fv(C, months, annual):
+    i = (1.0 + annual) ** (1.0 / 12.0) - 1.0
+    if abs(i) < 1e-15:
+        return C * months
+    return C * (((1.0 + i) ** months - 1.0) / i)
+
+
+def matured_value(monthly, months, tier, product="future"):
+    """만기까지 보유 시 수령액 = 적립 원리금(비과세) + 정부기여금."""
+    p = PRODUCTS[product]
+    fv = _annuity_fv(monthly, months, p["base_annual"])   # 비과세이므로 이자 과세 없음
+    gov = p["match"][tier] * monthly * months
+    return fv + gov
+
+
+def early_termination_value(monthly, months_held, product="future"):
+    """중도해지 수령액 = 원금 + 이자(과세). 정부기여금 환수(미지급)."""
+    p = PRODUCTS[product]
+    fv = _annuity_fv(monthly, months_held, p["base_annual"])
+    principal = monthly * months_held
+    interest = fv - principal
+    return principal + interest * (1.0 - TAX_RATE)
+
+
+def usable_value_for_goal(monthly, horizon_months, tier, product="future"):
+    """목표(horizon)에 쓸 수 있는 청년계좌 자금.
+    만기 이상이면 정부지원 포함 만기수령액, 만기 전이면 잠금(0, 보수적)."""
+    p = PRODUCTS[product]
+    if horizon_months >= p["maturity_months"]:
+        return matured_value(monthly, p["maturity_months"], tier, product)
+    return 0.0
