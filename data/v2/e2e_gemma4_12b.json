@@ -1,0 +1,124 @@
+[
+  {
+    "input": "지금 500만원 있고 매달 80만원 저축해서 1년 안에 여행자금 400만원 모으고, 3년 뒤엔 전세 3천만원 만들고 싶어요. 전세가 더 중요하고 위험한 건 싫어요.",
+    "status": "valid",
+    "iters": 0,
+    "dsl": "GOAL \"travel\" TARGET 4000000 KRW HORIZON 12 PRIORITY 2\nGOAL \"jeonse\" TARGET 30000000 KRW HORIZON 36 PRIORITY 1\nWEALTH START 5000000 KRW CONTRIB 800000 KRW/month\nRISK low",
+    "diagnosis": {
+      "status": "ok",
+      "goals": [
+        {
+          "label": "jeonse",
+          "priority": 1,
+          "p_reach": 0.9999,
+          "verdict": "달성가능",
+          "recourse": {}
+        },
+        {
+          "label": "travel",
+          "priority": 2,
+          "p_reach": 1.0,
+          "verdict": "달성가능",
+          "recourse": {}
+        }
+      ],
+      "needs_clarification": []
+    }
+  },
+  {
+    "input": "200만원밖에 없는데 6개월 안에 2천만원 만들고 싶어요.",
+    "status": "valid",
+    "iters": 0,
+    "dsl": "GOAL \"target\" TARGET 20000000 KRW HORIZON 6 PRIORITY 1\nWEALTH START 2000000 KRW",
+    "diagnosis": {
+      "status": "ok",
+      "goals": [
+        {
+          "label": "target",
+          "priority": 1,
+          "p_reach": 0.0,
+          "verdict": "비현실적",
+          "recourse": {
+            "lower_target": 1986000
+          }
+        }
+      ],
+      "needs_clarification": []
+    }
+  },
+  {
+    "input": "통장에 천만원 있고 매달 50만원씩 모아서 2년 뒤에 천만원 모으는 게 목표예요.",
+    "status": "valid",
+    "iters": 0,
+    "dsl": "GOAL \"savings\" TARGET 10000000 KRW HORIZON 24 PRIORITY 1\nWEALTH START 10000000 KRW CONTRIB 500000 KRW/month",
+    "diagnosis": {
+      "status": "ok",
+      "goals": [
+        {
+          "label": "savings",
+          "priority": 1,
+          "p_reach": 1.0,
+          "verdict": "달성가능",
+          "recourse": {}
+        }
+      ],
+      "needs_clarification": []
+    }
+  },
+  {
+    "input": "비상금 300만원이랑 시드머니 1000만원 모으고 싶은데 지금 500만원 있고 월 60만원 저축돼요. 비상금이 우선이에요.",
+    "status": "needs_clarification",
+    "iters": 0,
+    "dsl": "GOAL \"emergency_fund\" TARGET 3000000 KRW HORIZON ? PRIORITY 1\nGOAL \"seed_money\" TARGET 10000000 KRW HORIZON ? PRIORITY 2\nWEALTH START 5000000 KRW CONTRIB 600000 KRW/month",
+    "diagnosis": null
+  },
+  {
+    "input": "5천만원 모으고 싶어요.",
+    "status": "needs_clarification",
+    "iters": 1,
+    "dsl": "GOAL \"savings\" TARGET 50000000 KRW HORIZON ? PRIORITY 1\nWEALTH START ? KRW",
+    "diagnosis": null
+  },
+  {
+    "input": "지금 2천만원 있고 1년 뒤 차 사려고 1500만원 필요해요. 공격적으로 굴려도 돼요.",
+    "status": "valid",
+    "iters": 0,
+    "dsl": "GOAL \"car\" TARGET 15000000 KRW HORIZON 12 PRIORITY 1\nWEALTH START 20000000 KRW\nRISK high",
+    "diagnosis": {
+      "status": "ok",
+      "goals": [
+        {
+          "label": "car",
+          "priority": 1,
+          "p_reach": 1.0,
+          "verdict": "달성가능",
+          "recourse": {}
+        }
+      ],
+      "needs_clarification": []
+    }
+  },
+  {
+    "input": "매달 100만원씩 3년 모으면 종잣돈 5천만원 될까요? 지금 1천만원 있어요.",
+    "status": "valid",
+    "iters": 0,
+    "dsl": "GOAL \"seed_money\" TARGET 50000000 KRW HORIZON 36 PRIORITY 1\nWEALTH START 10000000 KRW CONTRIB 1000000 KRW/month",
+    "diagnosis": {
+      "status": "ok",
+      "goals": [
+        {
+          "label": "seed_money",
+          "priority": 1,
+          "p_reach": 0.7071,
+          "verdict": "조건부가능",
+          "recourse": {
+            "extend_months": 2,
+            "extra_contrib": 59000,
+            "lower_target": 47987000
+          }
+        }
+      ],
+      "needs_clarification": []
+    }
+  }
+]
