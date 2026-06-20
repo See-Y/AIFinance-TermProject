@@ -1,0 +1,7 @@
+numpy
+pytest
+pytest-cov
+# SLM 데모용(노트북)
+transformers
+accelerate
+torch
