@@ -1,0 +1,45 @@
+{
+  "n": 5,
+  "A_plain": {
+    "accuracy": 0.4,
+    "ci": [
+      0.0,
+      0.8
+    ],
+    "macro_f1": 0.1904761904761905,
+    "unsafe_optimism": 1.0
+  },
+  "B_direct": {
+    "accuracy": 0.4,
+    "ci": [
+      0.0,
+      0.8
+    ],
+    "macro_f1": 0.1904761904761905,
+    "unsafe_optimism": 1.0
+  },
+  "C_ours": {
+    "accuracy": 0.4,
+    "ci": [
+      0.0,
+      0.8
+    ],
+    "macro_f1": 0.1904761904761905,
+    "unsafe_optimism": 1.0
+  },
+  "mcnemar_C_vs_A": {
+    "b_only_A_correct": 0,
+    "c_only_B_correct": 0,
+    "p_value": 1.0
+  },
+  "mcnemar_C_vs_B": {
+    "b_only_A_correct": 0,
+    "c_only_B_correct": 0,
+    "p_value": 1.0
+  },
+  "mcnemar_B_vs_A": {
+    "b_only_A_correct": 0,
+    "c_only_B_correct": 0,
+    "p_value": 1.0
+  }
+}
