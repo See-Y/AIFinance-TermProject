@@ -6,3 +6,5 @@ pytest-cache-files-*
 .venv/
 .ipynb_checkpoints/
 .coverage.*
+legacy/_archive/
+_probedir/
