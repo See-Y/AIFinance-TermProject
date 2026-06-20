@@ -1,3 +1,5 @@
+> ⚠️ **혼재 문서.** 옛 프레이밍(C1~C5·unsafe-optimism·3-arm 데이터 방법론)이 섞여 있다. 현행 정의는 `PROJECT.md`, 신규성은 `prior_art.md`. **지금도 유효 = §2 이론앵커(GBWM·autoformulation·추정)·§4 SLM 선택.** §1,3,5,6은 갱신 예정.
+
 # RESEARCH — 관련연구·신규성·방법론·SLM·데이터 (통합)
 
 > related_works + deep_research(요약) + slm_choice + dataset_plan_v2 통합.
