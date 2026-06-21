@@ -14,7 +14,7 @@ def build_batches(records, chunk=15):
     return [batch_prompt(c, i + 1, n) for i, c in enumerate(chunks)]
 
 
-def run(per_bucket=2, seed0=0, imax=600, chunk=15, out="data/v3", cells=None, max_draws=400, progress=True):
+def run(per_bucket, seed0=0, imax=1600, chunk=15, out="data/v3", cells=None, max_draws=400, progress=True):
     cells = cells or DEFAULT_CELLS
     if progress:
         print(f"생성 시작: {len(cells)}셀 × 버킷당 {per_bucket} (목표 {len(cells)*3*per_bucket}건), imax={imax}, max_draws={max_draws}")
@@ -30,7 +30,7 @@ def run(per_bucket=2, seed0=0, imax=600, chunk=15, out="data/v3", cells=None, ma
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--per-bucket", type=int, default=2)
+    ap.add_argument("--per-bucket", type=int, required=True, help="버킷당 케이스 수(크기 결정). 총량=셀수×3×이값")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--imax", type=int, default=1600)
     ap.add_argument("--chunk", type=int, default=30)
