@@ -3,6 +3,7 @@
 말투는 사전 enum이 아니라 NL 생성 시 LLM이 자유 다양화(render_prompt 지시).
 실행: PYTHONPATH=code python3 -m v3.casegen.build
 """
+import itertools
 import json
 import os
 import numpy as np
@@ -67,12 +68,25 @@ def write_dataset(records, path="data/v3/cases.jsonl"):
     return path
 
 
-DEFAULT_CELLS = [
-    ("g1", {"n_goals": 1, "locked": 0, "expenses": 1, "pref": "none"}),
-    ("g2L1", {"n_goals": 2, "locked": 1, "expenses": 2, "pref": "none"}),
-    ("g3L2", {"n_goals": 3, "locked": 2, "expenses": 4, "pref": "none"}),
-    ("prefS", {"n_goals": 1, "locked": 0, "expenses": 1, "pref": "some"}),
-    ("prefA", {"n_goals": 2, "locked": 1, "expenses": 2, "pref": "all"}),
-]
+# ── 실험 복잡도 설계(독립변수) = 네가 정한다. (예시 레벨; 필요시 수정) ──
+LEVELS = {
+    "n_goals":  [1, 2, 3],          # 목표 수
+    "locked":   [0, 1, 2],          # 잠금 정책계좌 수
+    "expenses": [1, 3],             # 고정지출 수
+    "pref":     ["none", "some"],   # 선호자산 모드(none/some/all)
+}
+
+
+def cells_from_levels(levels=LEVELS):
+    """factor levels의 전조합(factorial) → 셀 목록. 셀 = 복잡도 한 칸."""
+    cells = []
+    for ng, lk, ex, pf in itertools.product(levels["n_goals"], levels["locked"],
+                                            levels["expenses"], levels["pref"]):
+        cells.append(("g%dL%dE%d%s" % (ng, lk, ex, pf[0]),
+                      {"n_goals": ng, "locked": lk, "expenses": ex, "pref": pf}))
+    return cells
+
+
+DEFAULT_CELLS = cells_from_levels()
 
 # 실행 진입점은 generate.py(1단계)·ingest.py(3단계). 이 파일은 라이브러리.
