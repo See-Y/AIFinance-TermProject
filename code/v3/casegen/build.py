@@ -75,8 +75,4 @@ DEFAULT_CELLS = [
     ("prefA", {"n_goals": 2, "locked": 1, "expenses": 2, "pref": "all"}),
 ]
 
-if __name__ == "__main__":
-    recs = generate(DEFAULT_CELLS, per_bucket=2, seed0=0, imax=600, progress=True)
-    p = write_dataset(recs)
-    from collections import Counter
-    print("생성:", len(recs), "건  버킷", dict(Counter(r["bucket"] for r in recs)), "→", p)
+# 실행 진입점은 generate.py(1단계)·ingest.py(3단계). 이 파일은 라이브러리.
