@@ -63,3 +63,14 @@ def test_preferred_modes():
 def test_locked_zero_means_empty():
     s = sample_schema(cell(locked=0), np.random.default_rng(5))
     assert s["accounts_locked"] == []
+
+
+def test_income_streams_factor():
+    # incomes 미지정 → 본업1, 추가수입 없음
+    s1 = sample_schema(cell(), np.random.default_rng(3))
+    assert s1["cashflows"]["fixed_incomes"] == []
+    # incomes=2 → 추가 수입원 1개(본업 제외)
+    s2 = sample_schema({"n_goals": 1, "locked": 0, "expenses": 1, "incomes": 2, "pref": "none"},
+                       np.random.default_rng(3))
+    assert len(s2["cashflows"]["fixed_incomes"]) == 1
+    assert s2["cashflows"]["fixed_incomes"][0]["amount"] > 0

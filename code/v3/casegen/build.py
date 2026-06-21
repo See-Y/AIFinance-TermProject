@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 """자동 데이터셋 생성기: 표집→DP gold→버킷→거부표집(최선노력). NL은 외부 생성.
 말투는 사전 enum이 아니라 NL 생성 시 LLM이 자유 다양화(render_prompt 지시).
-실행: PYTHONPATH=code python3 -m v3.casegen.build
 """
 import itertools
 import json
@@ -48,13 +47,13 @@ def generate(cells, per_bucket=3, seed0=0, imax=600, max_draws=300, progress=Fal
                 cid = "%s-%s%d" % (name, b[0], counts[b])
                 records.append(_record(cid, schema, goals, factors, b))
             if progress:
-                sys.stdout.write("\r  [%d/%d] %-7s draw %3d | 가능 %d 경계 %d 불가 %d (%d/%d)   "
+                sys.stdout.write("\r  [%d/%d] %-9s draw %3d | 가능 %d 경계 %d 불가 %d (%d/%d)   "
                                  % (ci + 1, ncell, name, draw, counts["feasible"], counts["borderline"],
                                     counts["infeasible"], sum(counts.values()), per_bucket * 3))
                 sys.stdout.flush()
         if progress:
             tail = " 일부 미달(예산 소진)" if min(counts.values()) < per_bucket else " 완료"
-            sys.stdout.write("\r  [%d/%d] %-7s%s: %d/%d건 (draws %d) 가능 %d 경계 %d 불가 %d        \n"
+            sys.stdout.write("\r  [%d/%d] %-9s%s: %d/%d건 (draws %d) 가능 %d 경계 %d 불가 %d        \n"
                              % (ci + 1, ncell, name, tail, sum(counts.values()), per_bucket * 3, draw,
                                 counts["feasible"], counts["borderline"], counts["infeasible"]))
     return records
@@ -68,22 +67,23 @@ def write_dataset(records, path="data/v3/cases.jsonl"):
     return path
 
 
-# ── 실험 복잡도 설계(독립변수) = 네가 정한다. (예시 레벨; 필요시 수정) ──
+# ── 실험 복잡도 설계(독립변수) = 네가 정한다. ──
 LEVELS = {
-    "n_goals":  [1, 2, 3],          # 목표 수
-    "locked":   [0, 1, 2],          # 잠금 정책계좌 수
-    "expenses": [1, 3],             # 고정지출 수
-    "pref":     ["none", "some"],   # 선호자산 모드(none/some/all)
+    "n_goals":  [1, 2, 3, 4],            # 목표 수
+    "locked":   [0, 1, 2],               # 잠금 정책계좌 수
+    "expenses": [1, 2, 3],               # 고정지출 수
+    "incomes":  [1, 2],                  # 수입원 수(본업 포함)
+    "pref":     ["none", "some", "all"], # 선호자산 모드
 }
 
 
 def cells_from_levels(levels=LEVELS):
     """factor levels의 전조합(factorial) → 셀 목록. 셀 = 복잡도 한 칸."""
     cells = []
-    for ng, lk, ex, pf in itertools.product(levels["n_goals"], levels["locked"],
-                                            levels["expenses"], levels["pref"]):
-        cells.append(("g%dL%dE%d%s" % (ng, lk, ex, pf[0]),
-                      {"n_goals": ng, "locked": lk, "expenses": ex, "pref": pf}))
+    for ng, lk, ex, ic, pf in itertools.product(levels["n_goals"], levels["locked"],
+                                                levels["expenses"], levels["incomes"], levels["pref"]):
+        cells.append(("g%dL%dE%dI%d%s" % (ng, lk, ex, ic, pf[0]),
+                      {"n_goals": ng, "locked": lk, "expenses": ex, "incomes": ic, "pref": pf}))
     return cells
 
 

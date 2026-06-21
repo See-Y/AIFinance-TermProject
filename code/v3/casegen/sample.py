@@ -38,6 +38,9 @@ EXPENSE_BANK = {
     "구독": (1, 5, False),           # [가정]
 }
 
+# 부수입(본업 외) — [가정] 통계 얇음, 조정가능 (만원/월)
+SIDE_INCOME = {"부수입": (20, 100), "알바": (30, 120), "투잡": (40, 150)}
+
 # 구조 다양성 확률(통계 아님 — 입력 복잡도/추출난이도용 노브, 조정가능)
 P_CONTRIB_CHANGE = 0.30             # 청년계좌 납입액 변경(증액/감액)
 P_CONTRIB_STOP = 0.20              # 납입 중도 중단
@@ -99,6 +102,17 @@ def _expenses(rng, k):
     return out
 
 
+def _incomes(rng, n_streams):
+    """수입원 수(본업 포함). 본업은 profile에, 추가 수입원은 fixed_incomes로 (n-1개)."""
+    extra = max(0, int(n_streams) - 1)
+    labels = list(rng.choice(list(SIDE_INCOME), size=min(extra, len(SIDE_INCOME)), replace=False)) if extra else []
+    out = []
+    for lab in labels:
+        lab = str(lab); lo, hi = SIDE_INCOME[lab]
+        out.append({"label": lab, "amount": _man(rng, lo, hi)})
+    return out
+
+
 def _oneoff(rng):
     if rng.random() < P_ONEOFF:
         if rng.random() < P_ONEOFF_INFLOW:
@@ -135,7 +149,7 @@ def sample_schema(factors, rng):
         "accounts_locked": _locked(rng, factors.get("locked", 0), age, income),
         "cashflows": {
             "fixed_expenses": _expenses(rng, factors.get("expenses", 0)),
-            "fixed_incomes": [],
+            "fixed_incomes": _incomes(rng, factors.get("incomes", 1)),
             "oneoff": _oneoff(rng),
         },
         "goals": _goals(rng, factors.get("n_goals", 1)),
