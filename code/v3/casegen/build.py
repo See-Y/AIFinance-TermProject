@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
-"""자동 데이터셋 생성기 (EXPERIMENT_PLAN §6.3): 표집→DP gold→버킷→거부표집 1:1:1.
-NL은 외부 생성(각 레코드 render_prompt). 실행: PYTHONPATH=code python3 -m v3.casegen.build
+"""자동 데이터셋 생성기: 표집→DP gold→버킷→거부표집(최선노력). NL은 외부 생성.
+말투는 사전 enum이 아니라 NL 생성 시 LLM이 자유롭게 다양화(render_prompt 지시).
+실행: PYTHONPATH=code python3 -m v3.casegen.build
 """
 import json
 import os
@@ -9,24 +10,25 @@ from v3.casegen.sample import sample_schema
 from v3.casegen.to_dp import gold
 from v3.casegen.render_prompt import render_prompt
 
-STYLE_BANK = ["구어체", "격식체", "오타 섞임", "이모지 사용", "단위혼용(만/억)",
-              "생략·다중질문", "짧고 무뚝뚝", "장황한 사연체"]
+# 버킷 임계(E_ratio 밴드) — 조정 가능 파라미터. 채점 τ와 별개의 '난이도 분류'용.
+BUCKET_FEASIBLE = 0.95
+BUCKET_INFEASIBLE = 0.70
 
 
-def bucket_of(goals):
+def bucket_of(goals, feasible=BUCKET_FEASIBLE, infeasible=BUCKET_INFEASIBLE):
     e = min(g["E_ratio"] for g in goals)        # 가장 빡센 목표의 기대충족비율
-    return "feasible" if e >= 0.95 else ("infeasible" if e < 0.70 else "borderline")
+    return "feasible" if e >= feasible else ("infeasible" if e < infeasible else "borderline")
 
 
-def _record(cid, schema, goals, factors, style, bucket):
+def _record(cid, schema, goals, factors, bucket):
     gy = [{"label": g["label"], "priority": g["priority"],
            "E_ratio": round(g["E_ratio"], 3), "P_full": round(g["P_full"], 3)} for g in goals]
     return {"id": cid, "gold_schema": schema, "gold_Y": gy, "factor_tags": factors,
-            "style_tags": [style], "bucket": bucket, "render_prompt": render_prompt(schema, style)}
+            "bucket": bucket, "render_prompt": render_prompt(schema)}
 
 
 def generate(cells, per_bucket=3, seed0=0, imax=600, max_draws=300):
-    """cells = [(name, factors), ...]. 셀마다 버킷별 per_bucket개 채울 때까지 거부표집."""
+    """cells = [(name, factors), ...]. 셀마다 버킷별 per_bucket개를 거부표집(최선노력)."""
     records = []
     for ci, (name, factors) in enumerate(cells):
         counts = {"feasible": 0, "borderline": 0, "infeasible": 0}
@@ -40,9 +42,8 @@ def generate(cells, per_bucket=3, seed0=0, imax=600, max_draws=300):
             if counts[b] >= per_bucket:
                 continue
             counts[b] += 1
-            style = str(rng.choice(STYLE_BANK))
             cid = "%s-%s%d" % (name, b[0], counts[b])
-            records.append(_record(cid, schema, goals, factors, style, b))
+            records.append(_record(cid, schema, goals, factors, b))
     return records
 
 
@@ -54,7 +55,6 @@ def write_dataset(records, path="data/v3/cases.jsonl"):
     return path
 
 
-# 본 데이터셋 셀(요인 격자). 필요 시 확장.
 DEFAULT_CELLS = [
     ("g1", {"n_goals": 1, "locked": 0, "expenses": 1, "pref": "none"}),
     ("g2L1", {"n_goals": 2, "locked": 1, "expenses": 2, "pref": "none"}),

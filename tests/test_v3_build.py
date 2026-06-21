@@ -8,7 +8,7 @@ CELLS = [("C", {"n_goals": 1, "locked": 0, "expenses": 1, "pref": "none"})]
 def test_records_have_fields():
     recs = generate(CELLS, per_bucket=1, seed0=0, imax=150, max_draws=45)
     assert recs
-    need = {"id", "gold_schema", "gold_Y", "factor_tags", "style_tags", "bucket", "render_prompt"}
+    need = {"id", "gold_schema", "gold_Y", "factor_tags", "bucket", "render_prompt"}
     for r in recs:
         assert need <= set(r)
         assert r["bucket"] in ("feasible", "borderline", "infeasible")

@@ -10,7 +10,7 @@ def _recs(n):
              "assets_liquid": {"cash": 1000000}, "accounts_locked": [], "cashflows": {"fixed_expenses": [], "fixed_incomes": [], "oneoff": []},
              "goals": [{"label": "비상금", "target": 6000000, "horizon_months": 12, "priority": 1}], "preferred_assets": []},
              "gold_Y": [{"label": "비상금", "priority": 1, "E_ratio": 1.0, "P_full": 1.0}],
-             "factor_tags": {}, "style_tags": ["구어체"], "bucket": "feasible", "render_prompt": "x"} for i in range(n)]
+             "factor_tags": {}, "bucket": "feasible", "render_prompt": "x"} for i in range(n)]
 
 
 def test_build_batches_chunks_15():

@@ -49,8 +49,7 @@ def ingest(cases_path, nl_dir, out_path):
             text, src = nl[cid]; matched += 1
             rows.append({"id": cid, "nl": text, "source": src,
                          "gold_schema": r["gold_schema"], "gold_Y": r["gold_Y"],
-                         "factor_tags": r["factor_tags"], "style_tags": r["style_tags"],
-                         "bucket": r["bucket"]})
+                         "factor_tags": r["factor_tags"], "bucket": r["bucket"]})
         else:
             missing += 1
     extra = sorted(set(nl) - set(cases))
