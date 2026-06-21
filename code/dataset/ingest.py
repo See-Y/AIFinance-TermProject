@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """3단계: LLM이 생성한 NL(JSONL) + cases.jsonl → 토탈 데이터셋 dataset.jsonl.
 여러 LLM 결과를 nl_in/ 폴더에 모으면 파일명을 source로 태깅해 병합.
-실행: PYTHONPATH=code python3 -m dataset.ingest --cases data/v3/cases.jsonl --nl-dir data/v3/nl_in --out data/v3/dataset.jsonl
+실행: PYTHONPATH=code python3 -m dataset.ingest --cases data/cases.jsonl --nl-dir data/nl_in --out data/dataset.jsonl
 """
 import argparse
 import json
@@ -63,9 +63,9 @@ def ingest(cases_path, nl_dir, out_path):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--cases", default="data/v3/cases.jsonl")
-    ap.add_argument("--nl-dir", default="data/v3/nl_in")
-    ap.add_argument("--out", default="data/v3/dataset.jsonl")
+    ap.add_argument("--cases", default="data/cases.jsonl")
+    ap.add_argument("--nl-dir", default="data/nl_in")
+    ap.add_argument("--out", default="data/dataset.jsonl")
     a = ap.parse_args()
     st = ingest(a.cases, a.nl_dir, a.out)
     print(f"토탈 {st['total']}  매칭 {st['matched']}  누락 {st['missing']}  잉여 {st['extra']}")

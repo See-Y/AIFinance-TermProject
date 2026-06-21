@@ -16,7 +16,7 @@ def build_batches(records, chunk=15):
 
 
 def make_dataset(per_bucket, seed0=0, search_imax=300, final_imax=800, chunk=15,
-        out="data/v3", cells=None, max_draws=400, progress=True):
+        out="data", cells=None, max_draws=400, progress=True):
     cells = cells or DEFAULT_CELLS
     if progress:
         print("생성 시작: %d셀 × 버킷당 %d (목표 %d건), 검색imax=%d 최종imax=%d, max_draws=%d"
@@ -41,10 +41,10 @@ if __name__ == "__main__":
     ap.add_argument("--final-imax", type=int, default=800, help="채택본 최종 격자(E_ratio). P_full은 MC")
     ap.add_argument("--chunk", type=int, default=30)
     ap.add_argument("--max-draws", type=int, default=400)
-    ap.add_argument("--out", default="data/v3")
+    ap.add_argument("--out", default="data")
     a = ap.parse_args()
     recs, batches = make_dataset(a.per_bucket, a.seed, a.search_imax, a.final_imax, a.chunk, a.out, max_draws=a.max_draws)
     from collections import Counter
     print("생성 %d건  버킷 %s" % (len(recs), dict(Counter(r["bucket"] for r in recs))))
     print("→ %s/cases.jsonl  +  %s/render/batch_*.txt (%d개)" % (a.out, a.out, len(batches)))
-    print("다음: batch_*.txt를 LLM에 붙여넣어 JSONL 응답을 data/v3/nl_in/ 에 저장 → ingest 실행")
+    print("다음: batch_*.txt를 LLM에 붙여넣어 JSONL 응답을 data/nl_in/ 에 저장 → ingest 실행")

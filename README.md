@@ -1,32 +1,37 @@
-# 사회초년생 다목표 재무계획 — 자연어 autoformulation × GBWM
+# 사회초년생 다목표 GBWM — 자연어 autoformulation × DP 솔버
 
-> IE412 (AI Finance) Term Project. **현행 연구 정의는 `docs/PROJECT.md` 가 단일 출처다.**
-> (연구 방향을 여러 번 조정했고, 옛 설계·실험 프레이밍은 `legacy/`로 보관했다.)
+지저분한 한국어 재무 상담글을 작은 LLM이 **구조화(JSON 스키마)** 하고, 결정론적 **GBWM DP 솔버**가
+목표별 달성도를 계산한다. 실험 = **순수 LLM(A) vs LLM+DP(B)** 의 정답 일치율을 입력 복잡도별로 비교.
 
-## 한 줄 정의
-사회초년생(young/retail)의 **다목표 goal-based wealth management(GBWM)** 문제를, 지저분한 자연어에서
-**자동 형식화(autoformulation)** 해 **결정론적 GBWM 솔버**로 푼다. 텀프로젝트의 초점은 *새 방법 발명이
-아니라*, 기존 autoformulation을 retail 다목표 GBWM에 결합하고 **입력 복잡도에 따른 번역 정확도·실패모드를
-탐색**하는 것.
+> 설계·방법·실행법 전체는 **`docs/EXPERIMENT_PLAN.md` (단일 출처)**.
 
-## 문서 (여기부터)
-- **`docs/PROJECT.md`** — 상위 정의(무엇/왜): 목표·RQ·신규성 (★ 시작점)
-- **`docs/EXPERIMENT_PLAN.md`** — 실험 계획(어떻게): DP·테스트셋·측정·검증 (★ LOCKED 단일 출처)
-- `docs/prior_art.md` — 선행연구·신규성(통합·응용)
-- `docs/gbwm_autoformulation.md` — GBWM 형식·autoformulation 패러다임 근거
-- `docs/appendix/` — 청년정책(youth_policy_2026)·과제명세
-- 옛 반복 문서(DESIGN/RESEARCH/PLAN/experiment_design/testset_spec)는 `legacy/docs_iterations/`.
+## 코드 구조 (`code/`)
+| 패키지 | 역할 |
+|---|---|
+| `core/` | 공유: `config`(시장가정·calibrate 로더)·`youth`(청년 정책상품)·`calibrate`·`slm`(LLM 어댑터) |
+| `solver/` | GBWM DP: `dp`(단일목표 부분충족)·`multigoal`(우선순위 다목표)·`frontier`·`validate`(검증) |
+| `dataset/` | 케이스 생성: `sample`(스키마 표집)·`gold`(스키마→DP→정답)·`build`·`make`(실행)·`render_prompt`·`ingest` |
+| `experiment/` | A vs B: `prompt_a/b`·`run_a`·`run_b`·`schema_validate`·`grade`·`run`·`analyze` |
 
-## 코드
-- **환경/공유(유지)**: `code/v2/{config,youth,calibrate,assets,slm}` (`assets`·`dp`는 v3로 교체 예정)
-- **autoformulation(스키마-IR)**: `code/v3/{nodes,compiler,diagnostics,prompt}` (`engine_v3`→`gbwm_multi` 교체 예정)
-- **지을 것**: `code/v3/{frontier,gbwm_dp,gbwm_multi,validate_dp}` (EXPERIMENT_PLAN §9)
-- **legacy/**: 옛 텍스트-DSL·3-arm 실험·**가짜 데이터셋 `data/v2/*`**·해당 테스트.
-
-## 빠른 점검
+## 빠른 실행 (3단계)
 ```bash
-PYTHONPATH=code pytest tests/   # 유지 테스트(그린)
+# 1) 데이터셋 + LLM 투입용 프롬프트 생성
+PYTHONPATH=code python3 -m dataset.make --per-bucket 3
+#    → data/cases.jsonl + data/render/batch_*.txt
+
+# 2) batch_*.txt 를 LLM(Gemma4-12B 등)에 붙여넣어 {"id","nl"} JSONL 응답을
+#    data/nl_in/<모델명>.jsonl 로 저장  (여러 LLM 가능)
+
+# 3) NL을 합쳐 최종 데이터셋
+PYTHONPATH=code python3 -m dataset.ingest        # → data/dataset.jsonl
+```
+실험(A vs B)은 Gemma4-12B를 Ollama로 연결 후 `experiment.run.run_experiment` 실행. 상세는 설계 문서 §6.
+
+## 테스트
+```bash
+PYTHONPATH=code pytest tests/        # 전부 그린
 ```
 
-## 현황 (2026-06-21)
-형식·결정 확정 + 문서/코드 정리 완료. **
+## 기타 문서
+`docs/prior_art.md`(선행연구·신규성) · `docs/gbwm_autoformulation.md`(형식 근거) · `docs/appendix/`(청년정책·과제명세).
+옛 반복 문서는 `legacy/`.

@@ -41,4 +41,7 @@ Solving Accuracy를 복잡도별로** 비교. + 실패모드 카탈로그 + 자�
 - **유지(환경/공유)**: `code/v2/{config,youth,calibrate,assets,slm}`. `assets`·`dp`는 v3로 **교체 예정**.
 - **autoformulation(스키마-IR)**: `code/v3/{nodes,compiler,diagnostics,prompt}`. `engine_v3`는 `gbwm_multi`로 교체 예정.
 - **지을 것(EXPERIMENT_PLAN §9)**: `code/v3/{frontier,gbwm_dp,gbwm_multi,validate_dp}` + `tests/test_v3_dp`.
-- **legacy로 보낸 것**: 옛 텍스트-DSL(`parser,validator,self_correct,pipeline,engine`)·3-arm 실험·**가짜 데이터셋 `data/v2/*`**·해당 테�
+- **legacy로 보낸 것**: 옛 텍스트-DSL(`parser,validator,self_correct,pipeline,engine`)·3-arm 실험·**가짜 데이터셋 `data/v2/*`**·해당 테스트.
+
+## 다음 단계 (상세 `EXPERIMENT_PLAN.md` §10)
+1. ✅ 형식·결정 확정 + 정리(현재). → 2. **DP 구현·검증**(frontier→gbwm_dp→validate_dp, 검증 3종) → 3. 케이스 생성기 + 파일럿 ~30 → 4. 효과크기·N 추정 → 5. 본 실험(A vs B SA × 복잡도).
