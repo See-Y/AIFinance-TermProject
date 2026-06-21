@@ -36,11 +36,12 @@ GBWM에 결합하고, 입력 복잡도에 따른 번역 정확도·실패모드�
 **잠금-유동성 정책상품을 포함한 retail 다목표 GBWM으로 autoformulation을 좁혀 실증한 첫 사례**(통합·응용).
 상세는 `docs/prior_art.md`. (딥리서치 확인: autoformulation 벤치마크는 OR 문제뿐 — GBWM-DP/다기간 재무계획 부재 → 빈칸 재확인.)
 
-## 코드 현황 (형식 확정 후 정리)
-- **KEEP(솔버)**: `code/v2/{engine,dp,assets,youth,config,metrics}` + `code/v2/calibrate`(실데이터 μ/Σ)
-- **KEEP(번역/autoformulation 후보)**: `code/v3/{compiler,nodes,diagnostics,prompt,engine_v3}`, `code/v2/slm`
-- **결정대기 → legacy 후보**: `code/v2` 구 DSL(`parser,validator,self_correct,pipeline,arms`), 구 실험 러너(`run_3arm,run_multiseed,run_translation,build_adversarial,relabel_gold`), 구 over-optimism 산출물.
-  → 이건 *테스트 의존성*이 얽혀 있어 **GBWM 형식·autoformulation 방법 확정 후** 한 번에 정리한다(지금 옮기면 green 테스트가 깨짐).
+## 코드 현황 (정리 완료)
+- **솔버(DP)**: `code/v2/{engine,dp,assets,youth,config}` + `calibrate.py`. 테스트 96개 그린.
+- **autoformulation(스키마-IR)**: `code/v3/{nodes,compiler,diagnostics,engine_v3,prompt}` + `code/v2/slm.py`.
+- **솔버 실험**: `experiments/{run_engine,_progress}`.
+- 옛 over-optimism 3-arm 코드·러너·테스트 → `legacy/code_old/`.
+- ⚠️ 잔존: `code/v2/{parser,validator,self_correct,pipeline}` = 옛 텍스트-DSL(v3로 대체됨)이나 *엔진 테스트 입력 글루*로 잠정 유지. 엔진 테스트를 v3 스키마로 이식하면 legacy로.
 
-## 다음 단계
+## 다음 단계 (상세 `PLAN.md`)
 1. 딥리서치(GBWM 정식화 + autoformulation 방법) → 2. **형식·기법 확정** → 3. 코드 정리(확정분만 남기고 legacy) → 4. 복잡도별 케이스 생성 → 5. 탐색 실험(셋업 정확도 × 복잡도).

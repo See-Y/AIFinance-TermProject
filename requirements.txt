@@ -3,4 +3,9 @@ pytest
 pytest-cov
 # 엔진 캘리브레이션(calibrate.py)
 scikit-learn
-fi
+finance-datareader
+pandas
+# SLM 데모용(노트북)
+transformers
+accelerate
+torch
