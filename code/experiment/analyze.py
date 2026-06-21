@@ -55,3 +55,24 @@ def bootstrap_ci_sa_diff(results, cond_a, cond_b, n_boot=2000, seed=0):
     boot = [arr[rng.integers(0, len(arr), len(arr))].mean() for _ in range(n_boot)]
     lo, hi = np.percentile(boot, [2.5, 97.5])
     return {"point": float(arr.mean()), "lo": float(lo), "hi": float(hi)}
+
+
+if __name__ == "__main__":
+    import argparse, json
+    ap = argparse.ArgumentParser(description="results.jsonl → 조건/복잡도별 SA·ER·McNemar·CI")
+    ap.add_argument("--results", default="data/results.jsonl")
+    a = ap.parse_args()
+    res = [json.loads(l) for l in open(a.results, encoding="utf-8") if l.strip()]
+    print("== 조건별 ==")
+    for c, v in summary(res).items():
+        print(" ", c, v)
+    print("== bucket별 ==")
+    for k, v in by_group(res, "bucket").items():
+        print(" ", k, {c: (d.get("SA") if isinstance(d, dict) else d) for c, d in v.items()})
+    for fac in ["n_goals", "locked", "expenses", "incomes", "pref"]:
+        print("== %s별 (SA) ==" % fac)
+        for k, v in by_group(res, fac).items():
+            print(" ", k, {c: (d.get("SA") if isinstance(d, dict) else d) for c, d in v.items()})
+    print("McNemar A vs B_off:", mcnemar(res, "A", "B_off"))
+    print("McNemar B_off vs B_on:", mcnemar(res, "B_off", "B_on"))
+    print("부트스트랩 CI SA(B_off−A):", bootstrap_ci_sa_diff(res, "A", "B_off"))

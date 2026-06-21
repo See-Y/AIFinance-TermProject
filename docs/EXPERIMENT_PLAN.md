@@ -59,19 +59,16 @@ PYTHONPATH=code python3 -m dataset.make --per-bucket 3 \
 ```bash
 PYTHONPATH=code python3 -m dataset.ingest   # → data/dataset.jsonl (누락/잉여 리포트)
 ```
-**④ 실험 (A vs B)**
-```python
-from core.slm import load_ollama
-from experiment.run import run_experiment
-from experiment.analyze import summary, by_group, mcnemar, bootstrap_ci_sa_diff
-import json
-gen = load_ollama("gemma4:12b")                       # 네 GPU(Ollama)
-data = [json.loads(l) for l in open("data/dataset.jsonl", encoding="utf-8")]
-res = run_experiment(data, gen)                        # 조건: A, B_off, B_on
-print(summary(res))                                    # 조건별 SA/ER/|Δ|
-print(by_group(res, "bucket"))                         # 복잡도별
-print(mcnemar(res, "A", "B_off"), bootstrap_ci_sa_diff(res, "A", "B_off"))
+**④ 실험 (A vs B)** — Ollama로 Gemma4-12B 구동 후:
+```bash
+# 실행: A, B_off(자가수정X), B_on(자가수정O) 각 케이스 → 채점 → results.jsonl
+PYTHONPATH=code python3 -m experiment.run --dataset data/dataset.jsonl --model gemma4:12b --out data/results.jsonl
+#   옵션: --tau 0.05 --imax 800 --limit N(앞 N건만) --mock(모델 없이 파이프라인 점검)
+
+# 분석: 조건/복잡도별 SA·ER, McNemar, 부트스트랩 CI
+PYTHONPATH=code python3 -m experiment.analyze --results data/results.jsonl
 ```
+(내부적으로 `core.slm.load_ollama`로 모델을 붙이고 `experiment.run.run_experiment`를 돈다.)
 
 ## 7. 측정·통계
 헤드라인 **SA(τ=0.05)** + **ER**. 보조 `|ΔE_ratio|·|ΔP_full|`·과낙관 부호. factor/bucket별.

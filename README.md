@@ -25,7 +25,13 @@ PYTHONPATH=code python3 -m dataset.make --per-bucket 3
 # 3) NL을 합쳐 최종 데이터셋
 PYTHONPATH=code python3 -m dataset.ingest        # → data/dataset.jsonl
 ```
-실험(A vs B)은 Gemma4-12B를 Ollama로 연결 후 `experiment.run.run_experiment` 실행. 상세는 설계 문서 §6.
+실험(A vs B) — Ollama로 Gemma4-12B 구동 후:
+```bash
+PYTHONPATH=code python3 -m experiment.run --dataset data/dataset.jsonl --model gemma4:12b
+#   → data/results.jsonl   (--mock 로 모델 없이 파이프라인만 점검 가능)
+PYTHONPATH=code python3 -m experiment.analyze --results data/results.jsonl
+#   → 조건/복잡도별 SA·ER, McNemar, 부트스트랩 CI
+```
 
 ## 테스트
 ```bash

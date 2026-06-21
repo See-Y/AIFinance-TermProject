@@ -39,3 +39,32 @@ def run_experiment(dataset, gen, conditions=("A", "B_off", "B_on"), tau=0.05, im
     if progress:
         sys.stdout.write("\n")
     return out
+
+
+if __name__ == "__main__":
+    import argparse, json
+    ap = argparse.ArgumentParser(description="A vs B 실험 실행 → results.jsonl")
+    ap.add_argument("--dataset", default="data/dataset.jsonl")
+    ap.add_argument("--model", default="gemma4:12b", help="Ollama 모델명")
+    ap.add_argument("--out", default="data/results.jsonl")
+    ap.add_argument("--tau", type=float, default=0.05)
+    ap.add_argument("--imax", type=int, default=800)
+    ap.add_argument("--limit", type=int, default=0, help="앞 N건만(빠른 점검). 0=전체")
+    ap.add_argument("--mock", action="store_true", help="모델 없이 더미 gen으로 파이프라인 점검")
+    a = ap.parse_args()
+    data = [json.loads(l) for l in open(a.dataset, encoding="utf-8") if l.strip()]
+    if a.limit:
+        data = data[:a.limit]
+    if a.mock:
+        gen = lambda p: '{"goals":[]}'
+    else:
+        from core.slm import load_ollama
+        gen = load_ollama(a.model)
+    res = run_experiment(data, gen, tau=a.tau, imax=a.imax, progress=True)
+    with open(a.out, "w", encoding="utf-8") as f:
+        for r in res:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    print("결과 %d건 → %s" % (len(res), a.out))
+    from experiment.analyze import summary
+    print("요약:", summary(res))
+    print("분석: PYTHONPATH=code python3 -m experiment.analyze --results %s" % a.out)
