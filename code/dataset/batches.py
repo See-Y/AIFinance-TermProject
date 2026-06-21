@@ -12,6 +12,8 @@ import os
 import re
 from dataset.render_prompt import batch_prompt
 
+_DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
+
 
 def build_batches(records, chunk=30):
     """records → 배치 프롬프트 문자열 리스트(각 chunk개)."""
@@ -77,9 +79,9 @@ def emit(cases_path="data/cases.jsonl", nl_dir="data/nl_in", render_dir="data/re
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="NL 미수령 케이스 → 배치 프롬프트 emit(증분)")
-    ap.add_argument("--cases", default="data/cases.jsonl")
-    ap.add_argument("--nl-dir", default="data/nl_in")
-    ap.add_argument("--render-dir", default="data/render")
+    ap.add_argument("--cases", default=os.path.join(_DATA, "cases.jsonl"))
+    ap.add_argument("--nl-dir", default=os.path.join(_DATA, "nl_in"))
+    ap.add_argument("--render-dir", default=os.path.join(_DATA, "render"))
     ap.add_argument("--chunk", type=int, default=30)
     a = ap.parse_args()
     w = emit(a.cases, a.nl_dir, a.render_dir, a.chunk)

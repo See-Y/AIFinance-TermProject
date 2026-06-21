@@ -10,6 +10,8 @@ import json
 import os
 from dataset.build import build_cases, DEFAULT_CELLS
 
+_DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
+
 _BMAP = {"f": "feasible", "b": "borderline", "i": "infeasible"}
 
 
@@ -37,8 +39,9 @@ def _load_counts(cases_path):
 
 
 def make_dataset(per_bucket, seed0=0, search_imax=300, final_imax=800,
-                 out="data", cells=None, max_draws=400, progress=True, resume=True):
+                 out=None, cells=None, max_draws=400, progress=True, resume=True):
     cells = cells or DEFAULT_CELLS
+    out = out or _DATA
     os.makedirs(out, exist_ok=True)
     cases_path = os.path.join(out, "cases.jsonl")
     init_counts = _load_counts(cases_path) if (resume and os.path.exists(cases_path)) else {}
@@ -66,7 +69,7 @@ if __name__ == "__main__":
     ap.add_argument("--search-imax", type=int, default=300)
     ap.add_argument("--final-imax", type=int, default=800)
     ap.add_argument("--max-draws", type=int, default=400)
-    ap.add_argument("--out", default="data")
+    ap.add_argument("--out", default=_DATA)
     ap.add_argument("--fresh", action="store_true", help="기존 cases.jsonl 무시하고 새로 시작")
     a = ap.parse_args()
     recs = make_dataset(a.per_bucket, a.seed, a.search_imax, a.final_imax, a.out,

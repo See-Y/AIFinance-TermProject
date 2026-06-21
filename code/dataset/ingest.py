@@ -8,6 +8,8 @@ import json
 import os
 import re
 
+_DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
+
 
 def parse_nl_file(path):
     """관대한 파서: 코드펜스/잡텍스트 무시, 줄마다 {id,nl} 추출."""
@@ -63,9 +65,9 @@ def ingest(cases_path, nl_dir, out_path):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--cases", default="data/cases.jsonl")
-    ap.add_argument("--nl-dir", default="data/nl_in")
-    ap.add_argument("--out", default="data/dataset.jsonl")
+    ap.add_argument("--cases", default=os.path.join(_DATA, "cases.jsonl"))
+    ap.add_argument("--nl-dir", default=os.path.join(_DATA, "nl_in"))
+    ap.add_argument("--out", default=os.path.join(_DATA, "dataset.jsonl"))
     a = ap.parse_args()
     st = ingest(a.cases, a.nl_dir, a.out)
     print(f"토탈 {st['total']}  매칭 {st['matched']}  누락 {st['missing']}  잉여 {st['extra']}")

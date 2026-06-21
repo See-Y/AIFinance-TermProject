@@ -4,6 +4,8 @@ gen은 주입형(prompt->str). 실제는 Ollama Gemma4-12B, 테스트는 mock.
 """
 import os
 import json
+
+_DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
 from experiment.run_a import run_a
 from experiment.run_b import run_b
 from experiment.grade import grade_case
@@ -63,9 +65,9 @@ def _done_ids(path):
 if __name__ == "__main__":
     import argparse
     ap = argparse.ArgumentParser(description="A vs B 실험 실행 → results.jsonl (재개 가능)")
-    ap.add_argument("--dataset", default="data/dataset.jsonl")
+    ap.add_argument("--dataset", default=os.path.join(_DATA, "dataset.jsonl"))
     ap.add_argument("--model", default="gemma4:12b", help="Ollama 모델명")
-    ap.add_argument("--out", default="data/results.jsonl")
+    ap.add_argument("--out", default=os.path.join(_DATA, "results.jsonl"))
     ap.add_argument("--tau", type=float, default=0.05)
     ap.add_argument("--imax", type=int, default=800)
     ap.add_argument("--limit", type=int, default=0, help="앞 N건만(빠른 점검). 0=전체")

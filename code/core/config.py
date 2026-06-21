@@ -37,8 +37,7 @@ def _load_calibrated():
     global ASSETS_ANNUAL, TRADABLE, CORR, CALIBRATED
     import os
     import json
-    path = os.path.join(os.path.dirname(__file__), "..", "..",
-                        "data", "calibrated_params.json")
+    path = os.path.join(os.path.dirname(__file__), "..", "data", "calibrated_params.json")
     if not os.path.exists(path):
         return
     try:

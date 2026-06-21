@@ -25,7 +25,7 @@ from datetime import date
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "..", "..", "data", "calibrated_params.json")
+OUT = os.path.join(HERE, "..", "data", "calibrated_params.json")
 
 # ───────────────────────────────────────────────────────────────────────────
 # 1) mu: 공표 CMA / 공식 고시에서 인용한 '연환산 기대수익률'(KRW, 명목).
