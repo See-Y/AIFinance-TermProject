@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """3단계: LLM이 생성한 NL(JSONL) + cases.jsonl → 토탈 데이터셋 dataset.jsonl.
 여러 LLM 결과를 nl_in/ 폴더에 모으면 파일명을 source로 태깅해 병합.
-실행: PYTHONPATH=code python3 -m v3.casegen.ingest --cases data/v3/cases.jsonl --nl-dir data/v3/nl_in --out data/v3/dataset.jsonl
+실행: PYTHONPATH=code python3 -m dataset.ingest --cases data/v3/cases.jsonl --nl-dir data/v3/nl_in --out data/v3/dataset.jsonl
 """
 import argparse
 import json

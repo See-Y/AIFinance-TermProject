@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """TDD: 다목표 lexicographic(우선순위=중요도) 순차예약."""
-from v3.gbwm_multi import diagnose
-from v3.gbwm_dp import goal_outcome
+from solver.multigoal import diagnose
+from solver.dp import goal_outcome
 
 PORTS = [(0.03, 0.02), (0.05, 0.08), (0.08, 0.18)]
 

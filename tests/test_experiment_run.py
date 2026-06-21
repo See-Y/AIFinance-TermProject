@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 import json
 import numpy as np
-from v3.casegen.sample import sample_schema
-from v3.casegen.to_dp import gold as gold_fn
-from v3.exp.experiment import run_case, run_experiment
-from v3.exp.analyze import summary, by_group, mcnemar, bootstrap_ci_sa_diff
+from dataset.sample import sample_schema
+from dataset.gold import gold as gold_fn
+from experiment.run import run_case, run_experiment
+from experiment.analyze import summary, by_group, mcnemar, bootstrap_ci_sa_diff
 
 IMAX = 200
 

@@ -7,9 +7,9 @@ import itertools
 import json
 import os
 import numpy as np
-from v3.casegen.sample import sample_schema
-from v3.casegen.to_dp import gold
-from v3.casegen.render_prompt import render_prompt
+from dataset.sample import sample_schema
+from dataset.gold import gold
+from dataset.render_prompt import render_prompt
 
 # 버킷 임계(E_ratio 밴드) — 조정 가능 파라미터. 채점 τ와 별개의 '난이도 분류'용.
 BUCKET_FEASIBLE = 0.95
@@ -28,7 +28,7 @@ def _record(cid, schema, goals, factors, bucket):
             "bucket": bucket, "render_prompt": render_prompt(schema)}
 
 
-def generate(cells, per_bucket=3, seed0=0, search_imax=300, final_imax=800, max_draws=300, progress=False):
+def build_cases(cells, per_bucket=3, seed0=0, search_imax=300, final_imax=800, max_draws=300, progress=False):
     """셀마다 버킷별 per_bucket개를 거부표집(최선노력).
     검색=search_imax+E_ratio만(p_full skip), 채택=final_imax+P_full MC."""
     import sys

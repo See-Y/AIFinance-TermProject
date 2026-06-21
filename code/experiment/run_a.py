@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """A 러너: 순수 LLM 직접 추정. gen은 주입형(prompt->str). 테스트는 mock, 실제는 Ollama."""
-from v3.exp.prompt_a import prompt_a
-from v3.exp.parse import extract_json
+from experiment.prompt_a import prompt_a
+from experiment.parse import extract_json
 
 
 def run_a(nl, gen):

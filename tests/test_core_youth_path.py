@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """TDD: 청년계좌 만기값을 '실제 납입경로'에서 계산 (잔액 + 세그먼트, 증액/감액/중단)."""
-from v2 import youth as Y
+from core import youth as Y
 
 
 def test_regression_constant_equals_old():

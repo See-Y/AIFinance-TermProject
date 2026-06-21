@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from v3.exp.grade import grade_case
+from experiment.grade import grade_case
 
 GOLD = [{"label": "전세", "E_ratio": 0.80, "P_full": 0.30},
         {"label": "여행", "E_ratio": 1.00, "P_full": 1.00}]

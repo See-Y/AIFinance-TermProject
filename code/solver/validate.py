@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """DP 정답 독립검증 (EXPERIMENT_PLAN §8.2): ① 폐형식 ② 몬테카를로 ③ 수렴 ④ 민감도.
-실행: PYTHONPATH=code python3 -m v3.validate_dp
+실행: PYTHONPATH=code python3 -m solver.validate
 """
 import math
 import numpy as np
-from v3.gbwm_dp import goal_outcome, monthly_params
+from solver.dp import goal_outcome, monthly_params
 
 SQRT2 = math.sqrt(2.0)
 def ncdf(x): return 0.5 * (1.0 + math.erf(x / SQRT2))

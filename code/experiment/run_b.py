@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """B 러너: LLM→JSON 스키마→검증(→자가수정)→DP. gen은 주입형(prompt->str)."""
-from v3.exp.prompt_b import prompt_b
-from v3.exp.parse import extract_json
-from v3.exp.schema_validate import schema_validate
-from v3.casegen.to_dp import gold
+from experiment.prompt_b import prompt_b
+from experiment.parse import extract_json
+from experiment.schema_validate import schema_validate
+from dataset.gold import gold
 
 
 def run_b(nl, gen, self_correct=False, max_iter=3, imax=800):

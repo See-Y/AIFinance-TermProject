@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 import copy
 import numpy as np
-from v3.exp.schema_validate import schema_validate
-from v3.casegen.sample import sample_schema
+from experiment.schema_validate import schema_validate
+from dataset.sample import sample_schema
 
 
 def _valid():

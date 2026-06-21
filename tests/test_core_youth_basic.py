@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import pytest
-from v2 import youth
+from core import youth
 
 
 def test_eligibility_woodae():

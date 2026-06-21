@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """TDD: 효율적 프론티어 (numpy-only, 심플렉스 열거)."""
 import numpy as np
-from v3.frontier import efficient_frontier
+from solver.frontier import efficient_frontier
 
 MU = np.array([0.03, 0.045, 0.08])      # deposit, bond, stock (테스트값)
 SG = np.array([0.005, 0.05, 0.18])

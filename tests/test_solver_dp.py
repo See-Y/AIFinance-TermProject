@@ -2,7 +2,7 @@
 """TDD: 단일목표 부분충족 DP. 정답 검증 = 폐형식 + σ→0 + 몬테카를로 교차."""
 import math
 import numpy as np
-from v3.gbwm_dp import goal_outcome, monthly_params
+from solver.dp import goal_outcome, monthly_params
 
 SQRT2 = math.sqrt(2.0)
 def ncdf(x): return 0.5 * (1.0 + math.erf(x / SQRT2))

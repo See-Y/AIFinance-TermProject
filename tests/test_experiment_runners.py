@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 import json
 import numpy as np
-from v3.exp.run_a import run_a
-from v3.exp.run_b import run_b
-from v3.casegen.sample import sample_schema
+from experiment.run_a import run_a
+from experiment.run_b import run_b
+from dataset.sample import sample_schema
 
 
 def _schema(seed=1, **f):

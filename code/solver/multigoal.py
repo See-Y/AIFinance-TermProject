@@ -9,7 +9,7 @@
     base_flows      : {month: signed amount}  (+유입 예: 잠금만기 / −지출 일회).
     goals           : [{label, target, horizon_months, priority}, ...]
 """
-from v3.gbwm_dp import goal_outcome
+from solver.dp import goal_outcome
 
 
 def _cashflow(monthly_contrib, base_flows, reserved, T):

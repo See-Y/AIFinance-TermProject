@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """TDD: 스키마→DP 내림 + 잠금 동작."""
-from v3.casegen.to_dp import lower, gold
+from dataset.gold import lower, gold
 
 
 def _locked_schema(horizon):

@@ -10,9 +10,9 @@
 시장(μ,Σ)=config 가정값(placeholder; calibrate가 교체). bond-stock corr=0.10 가정.
 """
 import numpy as np
-from v2 import config, youth
-from v3.frontier import efficient_frontier
-from v3.gbwm_multi import diagnose
+from core import config, youth
+from solver.frontier import efficient_frontier
+from solver.multigoal import diagnose
 
 ASSETS = ["deposit", "bond", "stock"]
 

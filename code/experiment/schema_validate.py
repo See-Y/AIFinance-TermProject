@@ -2,7 +2,7 @@
 """B(LLM)가 낸 JSON 스키마 검증 → 오류 메시지 리스트(자가수정 피드백·ER 판정용).
 빈 리스트 = 유효(= to_dp.gold 실행 가능). 규칙: 타입·범위·우선순위유일·청년자격/한도·선호집합.
 """
-from v2 import youth
+from core import youth
 
 ASSETS = {"deposit", "bond", "stock"}
 

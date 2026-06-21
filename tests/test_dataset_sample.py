@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """TDD: 시드 → 스키마 무작위 표집."""
 import numpy as np
-from v3.casegen.sample import sample_schema
-from v3.casegen.to_dp import gold
-from v2 import youth
+from dataset.sample import sample_schema
+from dataset.gold import gold
+from core import youth
 
 
 def cell(n=2, locked=1, exp=2, pref="none"):

@@ -2,9 +2,9 @@
 """실험 오케스트레이션: dataset(각 case = nl + gold_Y) × {A, B_off, B_on} → 결과 행.
 gen은 주입형(prompt->str). 실제는 Ollama Gemma4-12B, 테스트는 mock.
 """
-from v3.exp.run_a import run_a
-from v3.exp.run_b import run_b
-from v3.exp.grade import grade_case
+from experiment.run_a import run_a
+from experiment.run_b import run_b
+from experiment.grade import grade_case
 
 
 def _scored(answer, gold, tau, exec_ok=True):
