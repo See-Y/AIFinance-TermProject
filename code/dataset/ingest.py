@@ -33,6 +33,28 @@ def parse_nl_file(path):
     return out
 
 
+def _records(path):
+    """파일에서 {id, nl, model?} 레코드 추출(관대)."""
+    recs = []
+    for line in open(path, encoding="utf-8"):
+        line = line.strip()
+        if not line or line.startswith("```"):
+            continue
+        o = None
+        try:
+            o = json.loads(line)
+        except Exception:
+            m = re.search(r"\{.*\}", line)
+            if m:
+                try:
+                    o = json.loads(m.group(0))
+                except Exception:
+                    o = None
+        if isinstance(o, dict) and "id" in o and "nl" in o and str(o["nl"]).strip():
+            recs.append((str(o["id"]), str(o["nl"]).strip(), o.get("model")))
+    return recs
+
+
 def ingest(cases_path, nl_dir, out_path):
     cases = {}
     for line in open(cases_path, encoding="utf-8"):
@@ -43,8 +65,8 @@ def ingest(cases_path, nl_dir, out_path):
     if os.path.isdir(nl_dir):
         for fn in sorted(os.listdir(nl_dir)):
             if fn.endswith((".jsonl", ".json", ".txt")):
-                for cid, text in parse_nl_file(os.path.join(nl_dir, fn)).items():
-                    nl[cid] = (text, fn)
+                for cid, text, model in _records(os.path.join(nl_dir, fn)):
+                    nl[cid] = (text, model or fn)
     rows, matched, missing = [], 0, 0
     for cid, r in cases.items():
         if cid in nl:

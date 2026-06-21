@@ -32,3 +32,24 @@ def test_collect_writes_and_merges(tmp_path):
     collect('{"id":"B","nl":"나"}', nld, "s")          # 두 번째 붙여넣기 → 병합
     rows = [json.loads(l) for l in open(path, encoding="utf-8") if l.strip()]
     assert {r["id"] for r in rows} == {"A", "B"}
+
+
+def test_model_labeled_and_filename(tmp_path):
+    nld = str(tmp_path / "nl_in")
+    parsed, path = collect('{"id":"A","nl":"가"}', nld, "Gemini Pro 3.1")
+    assert path.endswith("Gemini_Pro_3.1.jsonl")          # 공백 → 안전 파일명
+    rec = json.loads(open(path, encoding="utf-8").readline())
+    assert rec["model"] == "Gemini Pro 3.1"               # 레코드에 모델 라벨
+
+
+def test_ingest_carries_model(tmp_path):
+    from dataset.ingest import ingest
+    cases = tmp_path / "cases.jsonl"
+    cases.write_text(json.dumps({"id": "A", "gold_schema": {}, "gold_Y": [],
+                                 "factor_tags": {}, "bucket": "feasible"}, ensure_ascii=False), encoding="utf-8")
+    nld = str(tmp_path / "nl_in")
+    collect('{"id":"A","nl":"가"}', nld, "gemma4:12b")
+    out = tmp_path / "dataset.jsonl"
+    ingest(str(cases), nld, str(out))
+    row = json.loads(open(out, encoding="utf-8").readline())
+    assert row["source"] == "gemma4:12b"                  # 모델이 source로 라벨링
