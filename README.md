@@ -10,22 +10,23 @@
 탐색**하는 것.
 
 ## 문서 (여기부터)
-- **`docs/PROJECT.md`** — 현행 목표·RQ·파이프라인·측정·미결정·다음단계 (★ 시작점)
+- **`docs/PROJECT.md`** — 상위 정의(무엇/왜): 목표·RQ·신규성 (★ 시작점)
+- **`docs/EXPERIMENT_PLAN.md`** — 실험 계획(어떻게): DP·테스트셋·측정·검증 (★ LOCKED 단일 출처)
 - `docs/prior_art.md` — 선행연구·신규성(통합·응용)
-- `docs/DESIGN.md` — 결정론 GBWM 솔버 설계
-- `docs/RESEARCH.md` — 관련연구·이론 앵커 · `docs/paper_draft.md` — 논문 초안(프레이밍 갱신 예정)
-- `docs/appendix/` — 청년정책·연구로그·과제명세
+- `docs/gbwm_autoformulation.md` — GBWM 형식·autoformulation 패러다임 근거
+- `docs/appendix/` — 청년정책(youth_policy_2026)·과제명세
+- 옛 반복 문서(DESIGN/RESEARCH/PLAN/experiment_design/testset_spec)는 `legacy/docs_iterations/`.
 
-## 코드 (형식 확정 후 정리 예정)
-- **솔버**: `code/v2/{engine,dp,assets,youth,config,metrics}` + `code/v2/calibrate.py`(실데이터 μ/Σ)
-- **번역/autoformulation 후보**: `code/v3/{compiler,nodes,diagnostics,prompt,engine_v3}`, `code/v2/slm.py`
-- 구 over-optimism 3-arm 프레이밍 코드/실험은 GBWM 형식·autoformulation 기법 확정 후 `legacy/`로 정리.
+## 코드
+- **환경/공유(유지)**: `code/v2/{config,youth,calibrate,assets,slm}` (`assets`·`dp`는 v3로 교체 예정)
+- **autoformulation(스키마-IR)**: `code/v3/{nodes,compiler,diagnostics,prompt}` (`engine_v3`→`gbwm_multi` 교체 예정)
+- **지을 것**: `code/v3/{frontier,gbwm_dp,gbwm_multi,validate_dp}` (EXPERIMENT_PLAN §9)
+- **legacy/**: 옛 텍스트-DSL·3-arm 실험·**가짜 데이터셋 `data/v2/*`**·해당 테스트.
 
 ## 빠른 점검
 ```bash
-pytest            # 현 코드 테스트
+PYTHONPATH=code pytest tests/   # 유지 테스트(그린)
 ```
 
-## 현황
-방향 확정: **autoformulation × retail 다목표 GBWM 탐색 연구**. 다음 단계 = 딥리서치로 GBWM 정식화(DP vs LP)와
-autoformulation 기법을 확정 → 코드 정리 → 복잡도별 케이스 생성 → 탐색 실험. 상세 `docs/PROJECT.md`.
+## 현황 (2026-06-21)
+형식·결정 확정 + 문서/코드 정리 완료. **

@@ -1,7 +1,7 @@
 # PROJECT — 현행 연구 정의 (단일 출처 · FINAL)
 
-> 연구 목표를 여러 번 조정했다. 이 문서가 **유일한 현행 정의**다. 다른 문서와 충돌하면 이 문서가 이긴다.
-> 옛 설계 반복 문서는 `legacy/docs_iterations/`로 보냈다.
+> 연구 목표를 여러 번 조정했다. 이 문서 = **상위 정의(무엇/왜)**. **실험 계획(어떻게)의 유일 출처는 `EXPERIMENT_PLAN.md`**(LOCKED).
+> 충돌 시 정의는 이 문서, 실험은 EXPERIMENT_PLAN이 이긴다. 옛 반복 문서는 `legacy/docs_iterations/`로 보냈다.
 
 ## 목표 (확정)
 사회초년생(young/retail)의 **다목표 goal-based wealth management(GBWM)** 문제를, 지저분한 자연어
@@ -18,9 +18,10 @@ GBWM에 결합하고, 입력 복잡도에 따른 번역 정확도·실패모드�
 지저분한 자연어 → [LLM autoformulation] → GBWM 인스턴스(형식 표현) → [결정론 GBWM 솔버] → 목표 도달가능성
 ```
 
-## 측정
-우리가 *구성한* 정답 대비 **셋업 정확도** + **실패모드 카탈로그** + **자가수정 회복률** + 복잡도 곡선.
-(정답은 케이스를 우리가 구성하므로 알고 있음 → 비순환.)
+## 측정 (헤드라인 = 답, 상세 `EXPERIMENT_PLAN.md`)
+구성한 케이스의 **DP 정답 Y\*(목표별 {기대충족비율, P(완전달성)})** 대비 **A(순수 LLM) vs B(LLM→스키마→DP)의
+Solving Accuracy를 복잡도별로** 비교. + 실패모드 카탈로그 + 자가수정 회복률. *추출정확도는 2차 진단*(헤드라인 아님).
+(채점은 오직 Y\*에; 스키마 gold는 없음. DP=검증된 공유 계산기 → 비순환.)
 
 ## 명시적으로 *안 하는* 것
 - "LLM 과낙관 차단"을 **결과로 측정**(솔버는 당연히 과낙관 안 함 = 동어반복). 동기로만 한 줄.
@@ -36,12 +37,8 @@ GBWM에 결합하고, 입력 복잡도에 따른 번역 정확도·실패모드�
 **잠금-유동성 정책상품을 포함한 retail 다목표 GBWM으로 autoformulation을 좁혀 실증한 첫 사례**(통합·응용).
 상세는 `docs/prior_art.md`. (딥리서치 확인: autoformulation 벤치마크는 OR 문제뿐 — GBWM-DP/다기간 재무계획 부재 → 빈칸 재확인.)
 
-## 코드 현황 (정리 완료)
-- **솔버(DP)**: `code/v2/{engine,dp,assets,youth,config}` + `calibrate.py`. 테스트 96개 그린.
-- **autoformulation(스키마-IR)**: `code/v3/{nodes,compiler,diagnostics,engine_v3,prompt}` + `code/v2/slm.py`.
-- **솔버 실험**: `experiments/{run_engine,_progress}`.
-- 옛 over-optimism 3-arm 코드·러너·테스트 → `legacy/code_old/`.
-- ⚠️ 잔존: `code/v2/{parser,validator,self_correct,pipeline}` = 옛 텍스트-DSL(v3로 대체됨)이나 *엔진 테스트 입력 글루*로 잠정 유지. 엔진 테스트를 v3 스키마로 이식하면 legacy로.
-
-## 다음 단계 (상세 `PLAN.md`)
-1. 딥리서치(GBWM 정식화 + autoformulation 방법) → 2. **형식·기법 확정** → 3. 코드 정리(확정분만 남기고 legacy) → 4. 복잡도별 케이스 생성 → 5. 탐색 실험(셋업 정확도 × 복잡도).
+## 코드 현황 (2026-06-21 정리)
+- **유지(환경/공유)**: `code/v2/{config,youth,calibrate,assets,slm}`. `assets`·`dp`는 v3로 **교체 예정**.
+- **autoformulation(스키마-IR)**: `code/v3/{nodes,compiler,diagnostics,prompt}`. `engine_v3`는 `gbwm_multi`로 교체 예정.
+- **지을 것(EXPERIMENT_PLAN §9)**: `code/v3/{frontier,gbwm_dp,gbwm_multi,validate_dp}` + `tests/test_v3_dp`.
+- **legacy로 보낸 것**: 옛 텍스트-DSL(`parser,validator,self_correct,pipeline,engine`)·3-arm 실험·**가짜 데이터셋 `data/v2/*`**·해당 테�
