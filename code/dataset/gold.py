@@ -18,9 +18,17 @@ ASSETS = ["deposit", "bond", "stock"]
 
 
 def market():
+    """config(=calibrate 산출 또는 placeholder)에서 μ·σ·상관을 모두 읽어 (μ벡터, Σ)를 만든다."""
     mu = np.array([config.ASSETS_ANNUAL[a]["mu"] for a in ASSETS])
     sg = np.array([config.ASSETS_ANNUAL[a]["sigma"] for a in ASSETS])
-    C = np.eye(3); C[1, 2] = C[2, 1] = 0.10
+    n = len(ASSETS)
+    C = np.eye(n)
+    for i in range(n):
+        for j in range(i + 1, n):
+            r = config.CORR.get((ASSETS[i], ASSETS[j]))
+            if r is None:
+                r = config.CORR.get((ASSETS[j], ASSETS[i]), 0.0)
+            C[i, j] = C[j, i] = r
     return mu, np.outer(sg, sg) * C
 
 

@@ -12,7 +12,7 @@ DEFAULT_RISK = "mid"
 
 # ---- 엔진(환경) 파라미터 ----
 # 연환산 (mu, sigma, 유동성 만기[개월]). 청년계좌는 ~5년(60개월) 잠금.
-# 아래는 fallback PLACEHOLDER. calibrate.py 실행 시 data/v2/calibrated_params.json이
+# 아래는 fallback PLACEHOLDER. core.calibrate 실행 시 data/calibrated_params.json이
 # 생성되고, 하단 로더가 자동 반영(mu=CMA 인용, Sigma=Ledoit-Wolf). 파일 없으면 placeholder 유지.
 ASSETS_ANNUAL = {
     "deposit": {"mu": 0.035, "sigma": 0.005, "liquidity_months": 0},
@@ -33,12 +33,12 @@ CALIBRATED = False                  # calibrated_params.json 로드 성공 시 T
 
 
 def _load_calibrated():
-    """data/v2/calibrated_params.json이 있으면 ASSETS_ANNUAL/TRADABLE/CORR를 덮어쓴다."""
+    """data/calibrated_params.json이 있으면 ASSETS_ANNUAL/TRADABLE/CORR를 덮어쓴다."""
     global ASSETS_ANNUAL, TRADABLE, CORR, CALIBRATED
     import os
     import json
     path = os.path.join(os.path.dirname(__file__), "..", "..",
-                        "data", "v2", "calibrated_params.json")
+                        "data", "calibrated_params.json")
     if not os.path.exists(path):
         return
     try:

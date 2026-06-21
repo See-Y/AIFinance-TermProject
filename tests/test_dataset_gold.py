@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """TDD: 스키마→DP 내림 + 잠금 동작."""
 from dataset.gold import lower, gold
+from core import config
 
 
 def _locked_schema(horizon):
@@ -37,4 +38,7 @@ def test_lock_penalizes_short_goal():
 def test_preferred_stock_only_single_portfolio():
     s = _liquid_schema(36); s["preferred_assets"] = ["stock"]
     W0, contrib, bf, goals, ports = lower(s)
-    assert len(ports) == 1 and abs(ports[0][1] - 0.18) < 1e-6
+    # 주식만 선호 → 프론티어 = 주식 자산 1점. σ·μ는 calibrate/placeholder 값과 일치(하드코딩 금지).
+    assert len(ports) == 1
+    assert abs(ports[0][1] - config.ASSETS_ANNUAL["stock"]["sigma"]) < 1e-6
+    assert abs(ports[0][0] - config.ASSETS_ANNUAL["stock"]["mu"]) < 1e-6

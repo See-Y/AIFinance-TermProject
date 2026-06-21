@@ -7,12 +7,12 @@
   - Sigma(공분산): 실제 KOSPI(주식) + 국고채 ETF(채권) 월수익률에 **Ledoit-Wolf 수축** 적용.
                    표본공분산은 노이즈가 커 불안정 → 안정 타깃으로 수축해 신뢰도↑.
 
-산출물: data/v2/calibrated_params.json  (config.py가 있으면 자동 로드, 없으면 placeholder 유지)
+산출물: data/calibrated_params.json  (config.py가 있으면 자동 로드, 없으면 placeholder 유지)
 
 실행(네트워크 되는 사용자 머신에서):
     pip install finance-datareader scikit-learn pandas numpy
-    python code/v2/calibrate.py
-    # 채권 ETF 티커를 바꾸려면:  python code/v2/calibrate.py --bond 152380 --years 10
+    PYTHONPATH=code python3 -m core.calibrate
+    # 채권 ETF 티커를 바꾸려면:  PYTHONPATH=code python3 -m core.calibrate --bond 152380 --years 10
 
 주의: 시장데이터 다운로드가 필요하므로 인터넷 연결이 있는 환경에서 실행한다.
 """
@@ -25,7 +25,7 @@ from datetime import date
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "..", "..", "data", "v2", "calibrated_params.json")
+OUT = os.path.join(HERE, "..", "..", "data", "calibrated_params.json")
 
 # ───────────────────────────────────────────────────────────────────────────
 # 1) mu: 공표 CMA / 공식 고시에서 인용한 '연환산 기대수익률'(KRW, 명목).
