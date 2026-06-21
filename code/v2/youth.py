@@ -104,3 +104,42 @@ def usable_value_for_goal(monthly, horizon_months, tier, product="future"):
     if horizon_months >= p["maturity_months"]:
         return matured_value(monthly, p["maturity_months"], tier, product)
     return 0.0
+
+
+# ---- 납입 경로(스케줄) 기반 만기값 (2026-06 확장) -------------------------------
+# accounts_locked 항목: {product, tier, balance_start, contributions:[{amount,start,end}]}
+#   - 납입액이 시간에 따라 변함(증액/감액/중단) + 기존 잔액 반영.
+#   - start/end는 '계좌 개설 기준 상대 월'(0=개설월), [start, end) 반열림. end=None → 만기.
+#   - 겹치는 세그먼트는 뒤가 우선(스케줄 변경 의미). 월 납입은 monthly_cap으로 절단.
+
+def _contrib_array(segments, mat, cap):
+    c = [0.0] * mat
+    for seg in (segments or []):
+        a = min(float(seg["amount"]), cap)
+        s = max(0, int(seg.get("start", 0)))
+        e = seg.get("end", None)
+        e = mat if e is None else min(mat, int(e))
+        for t in range(s, max(s, e)):
+            c[t] = a
+    return c
+
+
+def matured_value_path(balance_start, segments, tier, product="future"):
+    """만기 보유 시 수령액 = 기존잔액 성장 + 납입경로 원리금(비과세) + 정부매칭(한도 내 납입액)."""
+    p = PRODUCTS[product]
+    mat = p["maturity_months"]
+    cap = p["monthly_cap"]
+    i = (1.0 + p["base_annual"]) ** (1.0 / 12.0) - 1.0
+    c = _contrib_array(segments, mat, cap)
+    fv_contrib = sum(c[t] * (1.0 + i) ** (mat - 1 - t) for t in range(mat))
+    fv_balance = float(balance_start) * (1.0 + i) ** mat
+    gov = p["match"][tier] * sum(c)
+    return fv_balance + fv_contrib + gov
+
+
+def usable_value_for_goal_path(balance_start, segments, horizon_months, tier, product="future"):
+    """목표(horizon)에 쓸 수 있는 청년계좌 자금: 만기 이상이면 만기수령액, 만기 전이면 잠금(0)."""
+    p = PRODUCTS[product]
+    if horizon_months >= p["maturity_months"]:
+        return matured_value_path(balance_start, segments, tier, product)
+    return 0.0

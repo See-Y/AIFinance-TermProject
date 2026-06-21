@@ -75,7 +75,8 @@
 ```
 profile:        { age, monthly_income[] }
 assets_liquid:  { cash, stock, bond }                      # → W0 = 합산(자유 재배분)
-accounts_locked:[ { product, monthly|balance, start } ]    # 청년 정책계좌: 만기까지 잠금→만기 인플로우
+accounts_locked:[ { product, tier, balance_start,           # 청년 정책계좌(잠금→만기 인플로우)
+                    contributions:[ {amount,start,end} ] } ] # 납입 스케줄: 증액/감액/중단·기존잔액 반영
 cashflows:
   fixed_expenses:[ { label, amount | [lo,hi], months } ]   # 생활비·월세… (point 또는 범위)
   fixed_incomes: [ { label, amount, months } ]
@@ -100,12 +101,14 @@ preferred_assets: [ ... ] | []        # L9: 선호 있으면 프론티어 제한
 - **현실 표집 범위(예시, 한국 청년)**: W0 0–2,000만 · 월수입 150–400만 · 생활비 80–200만 · 목표 300만–8,000만 ·
   기한 6–60개월 · 청년계좌 월 10–50만 · 일회 50–500만. (조정 가능, 시드 기록.)
 
-### 6.3 생성 파이프라인 (순서 = schema → DP → NL)
-1. **schema 표집**(요인 셀 × 현실범위 × 시드).
-2. **gold Y\*** = 원전 DP(schema). (검증 §8.)
-3. **NL 렌더**: *테스트 모델과 다른* 모델(Opus)이 schema→지저분한 한국어, 스타일뱅크 샘플 1개 + **인간작성 소수셋**.
-4. **라운드트립 충실도**: 제3자(사람/별도 모델)가 NL만 보고 S 복원 → 일치분 채택(또는 충실도 공변량), **kappa 보고**.
-5. **레코드 출력**: `{ id, nl, gold_schema, gold_Y[goal]={E_ratio,P_full}, factor_tags, style_tags, verify }`.
+### 6.3 생성 파이프라인 (순서 = schema → DP → render-prompt). 모듈 `code/v3/casegen/`
+1. **`sample`**: 요인 셀 × 현실범위 × 시드 → gold_schema.
+2. **`to_dp`**: schema → DP입력(유동합 W0·cashflow·goals·ports=frontier·잠금계좌→만기인플로우) → **gold Y\*** = `gbwm_multi.diagnose`(imax≥1000). (검증 §8.2.)
+3. **커버리지 1:1:1**: gold P_full로 버킷(가능/경계/불가) → 셀마다 거부표집으로 균형(지표 비퇴화).
+4. **`build`**: 셀×N×시드 → `data/v3/cases.jsonl` = `{ id, gold_schema, gold_Y[goal]={E_ratio,P_full}, factor_tags, style_tags, render_prompt }`.
+   - **스타일 샘플링은 build에 남김(시드 고정·재현)**. `render_prompt`엔 스타일 지시 + "모든 사실 포함" 강제.
+5. **NL은 외부 생성**(사용자): `render_prompt`들을 생성자 LLM(Opus)에 돌려 `nl.jsonl{id, nl}` 회수 → 조인. (calibrate처럼 LLM 호출만 외부.)
+> ⚠️ **라운드트립 충실도 복원검사·채점·A/B는 *실험 단계*** (생성기 범위 밖). 충실도는 render_prompt의 강제 + 스팟체크 + 실험 타당성절의 신뢰-복원자(≠테스트 모델, kappa)로.
 
 ---
 
