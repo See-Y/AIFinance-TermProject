@@ -1,0 +1,2 @@
+{"id": "S0", "nl": "상담글 예시", "gold_Y": [{"label": "전세보증금", "E_ratio": 1.0, "P_full": 1.0}], "bucket": "feasible", "factor_tags": {"n_goals": 1}}
+{"id": "S1", "nl": "상담글 예시", "gold_Y": [{"label": "결혼자금", "E_ratio": 1.0, "P_full": 1.0}], "bucket": "feasible", "factor_tags": {"n_goals": 1}}
