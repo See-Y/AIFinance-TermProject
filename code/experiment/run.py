@@ -29,11 +29,14 @@ def run_case(case, gen, conditions=("A", "B_off", "B_on"), tau=0.05, imax=800):
     return row
 
 
-def run_experiment(dataset, gen, conditions=("A", "B_off", "B_on"), tau=0.05, imax=800, progress=False):
+def run_experiment(dataset, gen, conditions=("A", "B_off", "B_on"), tau=0.05, imax=800, progress=False, on_result=None):
     import sys
     out = []
     for i, case in enumerate(dataset):
-        out.append(run_case(case, gen, conditions, tau, imax))
+        row = run_case(case, gen, conditions, tau, imax)
+        out.append(row)
+        if on_result is not None:
+            on_result(row)
         if progress:
             sys.stdout.write("\r  실험 %d/%d" % (i + 1, len(dataset))); sys.stdout.flush()
     if progress:
@@ -60,10 +63,13 @@ if __name__ == "__main__":
     else:
         from core.slm import load_ollama
         gen = load_ollama(a.model)
-    res = run_experiment(data, gen, tau=a.tau, imax=a.imax, progress=True)
-    with open(a.out, "w", encoding="utf-8") as f:
-        for r in res:
-            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    rf = open(a.out, "w", encoding="utf-8")
+
+    def _save(row):                              # 결과가 나올 때마다 즉시 저장(중단해도 보존)
+        rf.write(json.dumps(row, ensure_ascii=False) + "\n"); rf.flush()
+
+    res = run_experiment(data, gen, tau=a.tau, imax=a.imax, progress=True, on_result=_save)
+    rf.close()
     print("결과 %d건 → %s" % (len(res), a.out))
     from experiment.analyze import summary
     print("요약:", summary(res))

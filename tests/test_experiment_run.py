@@ -73,3 +73,12 @@ def test_mcnemar_and_bootstrap():
     assert mc["c"] == 4 and mc["b"] == 0
     ci = bootstrap_ci_sa_diff(results, "A", "B_off")
     assert ci["point"] == 0.4 and ci["lo"] is not None
+
+
+def test_on_result_fires_per_case():
+    s, case = _case(seed=7)
+    gen = lambda p: (json.dumps(s, ensure_ascii=False) if "스키마" in p
+                     else json.dumps({"goals": case["gold_Y"]}, ensure_ascii=False))
+    saved = []
+    res = run_experiment([case, case], gen, imax=IMAX, on_result=saved.append)
+    assert len(saved) == 2 and saved == res

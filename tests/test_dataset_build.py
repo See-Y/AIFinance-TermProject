@@ -37,3 +37,10 @@ def test_bucket_of_bands():
     assert bucket_of([{"E_ratio": 0.99, "P_full": 1}]) == "feasible"
     assert bucket_of([{"E_ratio": 0.80, "P_full": 0.3}]) == "borderline"
     assert bucket_of([{"E_ratio": 0.50, "P_full": 0}]) == "infeasible"
+
+
+def test_on_record_fires_per_case():
+    saved = []
+    recs = build_cases(CELLS, per_bucket=1, seed0=0, search_imax=120, final_imax=200,
+                       max_draws=45, on_record=saved.append)
+    assert len(saved) == len(recs) and saved == recs

@@ -4,6 +4,7 @@
 2-tier: 검색은 --search-imax(저해상도, E_ratio만), 채택본은 --final-imax(E_ratio 격자 + P_full MC).
 """
 import argparse
+import json
 import os
 from dataset.build import build_cases, write_dataset, DEFAULT_CELLS
 from dataset.render_prompt import batch_prompt
@@ -21,9 +22,15 @@ def make_dataset(per_bucket, seed0=0, search_imax=300, final_imax=800, chunk=15,
     if progress:
         print("생성 시작: %d셀 × 버킷당 %d (목표 %d건), 검색imax=%d 최종imax=%d, max_draws=%d"
               % (len(cells), per_bucket, len(cells) * 3 * per_bucket, search_imax, final_imax, max_draws))
+    os.makedirs(out, exist_ok=True)
+    cases_fh = open(os.path.join(out, "cases.jsonl"), "w", encoding="utf-8")
+
+    def _save(rec):                              # 케이스가 나올 때마다 즉시 저장(중단해도 보존)
+        cases_fh.write(json.dumps(rec, ensure_ascii=False) + "\n"); cases_fh.flush()
+
     recs = build_cases(cells, per_bucket=per_bucket, seed0=seed0, search_imax=search_imax,
-                    final_imax=final_imax, max_draws=max_draws, progress=progress)
-    write_dataset(recs, os.path.join(out, "cases.jsonl"))
+                    final_imax=final_imax, max_draws=max_draws, progress=progress, on_record=_save)
+    cases_fh.close()
     rdir = os.path.join(out, "render")
     os.makedirs(rdir, exist_ok=True)
     batches = build_batches(recs, chunk)

@@ -28,7 +28,7 @@ def _record(cid, schema, goals, factors, bucket):
             "bucket": bucket, "render_prompt": render_prompt(schema)}
 
 
-def build_cases(cells, per_bucket=3, seed0=0, search_imax=300, final_imax=800, max_draws=300, progress=False):
+def build_cases(cells, per_bucket=3, seed0=0, search_imax=300, final_imax=800, max_draws=300, progress=False, on_record=None):
     """셀마다 버킷별 per_bucket개를 거부표집(최선노력).
     검색=search_imax+E_ratio만(p_full skip), 채택=final_imax+P_full MC."""
     import sys
@@ -48,6 +48,8 @@ def build_cases(cells, per_bucket=3, seed0=0, search_imax=300, final_imax=800, m
                 cid = "%s-%s%d" % (name, b[0], counts[b])
                 fgoals = gold(schema, imax=final_imax, p_full="mc")["goals"]
                 records.append(_record(cid, schema, fgoals, factors, b))
+                if on_record is not None:
+                    on_record(records[-1])
             if progress:
                 sys.stdout.write("\r  [%d/%d] %-9s draw %3d | 가능 %d 경계 %d 불가 %d (%d/%d)   "
                                  % (ci + 1, ncell, name, draw, counts["feasible"], counts["borderline"],
