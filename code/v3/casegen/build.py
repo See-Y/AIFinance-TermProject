@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """자동 데이터셋 생성기: 표집→DP gold→버킷→거부표집(최선노력). NL은 외부 생성.
-말투는 사전 enum이 아니라 NL 생성 시 LLM이 자유롭게 다양화(render_prompt 지시).
+말투는 사전 enum이 아니라 NL 생성 시 LLM이 자유 다양화(render_prompt 지시).
 실행: PYTHONPATH=code python3 -m v3.casegen.build
 """
 import json
@@ -27,9 +27,12 @@ def _record(cid, schema, goals, factors, bucket):
             "bucket": bucket, "render_prompt": render_prompt(schema)}
 
 
-def generate(cells, per_bucket=3, seed0=0, imax=600, max_draws=300):
-    """cells = [(name, factors), ...]. 셀마다 버킷별 per_bucket개를 거부표집(최선노력)."""
+def generate(cells, per_bucket=3, seed0=0, imax=600, max_draws=300, progress=False):
+    """cells = [(name, factors), ...]. 셀마다 버킷별 per_bucket개를 거부표집(최선노력).
+    progress=True면 셀별 draw·버킷 카운트를 실시간 출력."""
+    import sys
     records = []
+    ncell = len(cells)
     for ci, (name, factors) in enumerate(cells):
         counts = {"feasible": 0, "borderline": 0, "infeasible": 0}
         draw = 0
@@ -39,11 +42,20 @@ def generate(cells, per_bucket=3, seed0=0, imax=600, max_draws=300):
             schema = sample_schema(factors, rng)
             goals = gold(schema, imax=imax)["goals"]
             b = bucket_of(goals)
-            if counts[b] >= per_bucket:
-                continue
-            counts[b] += 1
-            cid = "%s-%s%d" % (name, b[0], counts[b])
-            records.append(_record(cid, schema, goals, factors, b))
+            if counts[b] < per_bucket:
+                counts[b] += 1
+                cid = "%s-%s%d" % (name, b[0], counts[b])
+                records.append(_record(cid, schema, goals, factors, b))
+            if progress:
+                sys.stdout.write("\r  [%d/%d] %-7s draw %3d | 가능 %d 경계 %d 불가 %d (%d/%d)   "
+                                 % (ci + 1, ncell, name, draw, counts["feasible"], counts["borderline"],
+                                    counts["infeasible"], sum(counts.values()), per_bucket * 3))
+                sys.stdout.flush()
+        if progress:
+            tail = " 일부 미달(예산 소진)" if min(counts.values()) < per_bucket else " 완료"
+            sys.stdout.write("\r  [%d/%d] %-7s%s: %d/%d건 (draws %d) 가능 %d 경계 %d 불가 %d        \n"
+                             % (ci + 1, ncell, name, tail, sum(counts.values()), per_bucket * 3, draw,
+                                counts["feasible"], counts["borderline"], counts["infeasible"]))
     return records
 
 
@@ -64,7 +76,7 @@ DEFAULT_CELLS = [
 ]
 
 if __name__ == "__main__":
-    recs = generate(DEFAULT_CELLS, per_bucket=2, seed0=0, imax=600)
+    recs = generate(DEFAULT_CELLS, per_bucket=2, seed0=0, imax=600, progress=True)
     p = write_dataset(recs)
     from collections import Counter
     print("생성:", len(recs), "건  버킷", dict(Counter(r["bucket"] for r in recs)), "→", p)

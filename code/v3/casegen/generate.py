@@ -14,9 +14,11 @@ def build_batches(records, chunk=15):
     return [batch_prompt(c, i + 1, n) for i, c in enumerate(chunks)]
 
 
-def run(per_bucket=2, seed0=0, imax=600, chunk=15, out="data/v3", cells=None, max_draws=400):
+def run(per_bucket=2, seed0=0, imax=600, chunk=15, out="data/v3", cells=None, max_draws=400, progress=True):
     cells = cells or DEFAULT_CELLS
-    recs = generate(cells, per_bucket=per_bucket, seed0=seed0, imax=imax, max_draws=max_draws)
+    if progress:
+        print(f"생성 시작: {len(cells)}셀 × 버킷당 {per_bucket} (목표 {len(cells)*3*per_bucket}건), imax={imax}, max_draws={max_draws}")
+    recs = generate(cells, per_bucket=per_bucket, seed0=seed0, imax=imax, max_draws=max_draws, progress=progress)
     write_dataset(recs, os.path.join(out, "cases.jsonl"))
     rdir = os.path.join(out, "render"); os.makedirs(rdir, exist_ok=True)
     batches = build_batches(recs, chunk)
@@ -30,13 +32,12 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--per-bucket", type=int, default=2)
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--imax", type=int, default=600)
-    ap.add_argument("--chunk", type=int, default=15)
+    ap.add_argument("--imax", type=int, default=1600)
+    ap.add_argument("--chunk", type=int, default=30)
     ap.add_argument("--max-draws", type=int, default=400)
     ap.add_argument("--out", default="data/v3")
     a = ap.parse_args()
     recs, batches = run(a.per_bucket, a.seed, a.imax, a.chunk, a.out, max_draws=a.max_draws)
     from collections import Counter
     print(f"생성 {len(recs)}건  버킷 {dict(Counter(r['bucket'] for r in recs))}")
-    print(f"→ {a.out}/cases.jsonl  +  {a.out}/render/batch_*.txt ({len(batches)}개)")
-    print("다음: batch_*.txt를 LLM에 붙여넣어 JSONL 응답을 data/v3/nl_in/ 에 저장 → ingest 실행")
+    
