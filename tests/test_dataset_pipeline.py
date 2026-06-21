@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """TDD: 데이터셋 오케스트레이션 (배치 생성 + ingest 조인/검증)."""
 import json
-from dataset.make import build_batches
+from dataset.batches import build_batches
 from dataset.ingest import ingest, parse_nl_file
 
 

@@ -2,6 +2,8 @@
 """실험 오케스트레이션: dataset(각 case = nl + gold_Y) × {A, B_off, B_on} → 결과 행.
 gen은 주입형(prompt->str). 실제는 Ollama Gemma4-12B, 테스트는 mock.
 """
+import os
+import json
 from experiment.run_a import run_a
 from experiment.run_b import run_b
 from experiment.grade import grade_case
@@ -44,9 +46,23 @@ def run_experiment(dataset, gen, conditions=("A", "B_off", "B_on"), tau=0.05, im
     return out
 
 
+def _done_ids(path):
+    ids = set()
+    if os.path.exists(path):
+        for line in open(path, encoding="utf-8"):
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                ids.add(json.loads(line)["id"])
+            except Exception:
+                pass
+    return ids
+
+
 if __name__ == "__main__":
-    import argparse, json
-    ap = argparse.ArgumentParser(description="A vs B 실험 실행 → results.jsonl")
+    import argparse
+    ap = argparse.ArgumentParser(description="A vs B 실험 실행 → results.jsonl (재개 가능)")
     ap.add_argument("--dataset", default="data/dataset.jsonl")
     ap.add_argument("--model", default="gemma4:12b", help="Ollama 모델명")
     ap.add_argument("--out", default="data/results.jsonl")
@@ -54,23 +70,26 @@ if __name__ == "__main__":
     ap.add_argument("--imax", type=int, default=800)
     ap.add_argument("--limit", type=int, default=0, help="앞 N건만(빠른 점검). 0=전체")
     ap.add_argument("--mock", action="store_true", help="모델 없이 더미 gen으로 파이프라인 점검")
+    ap.add_argument("--fresh", action="store_true", help="기존 results.jsonl 무시하고 새로(기본=재개)")
     a = ap.parse_args()
     data = [json.loads(l) for l in open(a.dataset, encoding="utf-8") if l.strip()]
     if a.limit:
         data = data[:a.limit]
+    done = set() if a.fresh else _done_ids(a.out)
+    todo = [c for c in data if c.get("id") not in done]
+    print("dataset %d건 | 이미 완료 %d | 이번 실행 %d" % (len(data), len(done), len(todo)))
     if a.mock:
         gen = lambda p: '{"goals":[]}'
     else:
         from core.slm import load_ollama
         gen = load_ollama(a.model)
-    rf = open(a.out, "w", encoding="utf-8")
+    rf = open(a.out, "w" if a.fresh else "a", encoding="utf-8")
 
-    def _save(row):                              # 결과가 나올 때마다 즉시 저장(중단해도 보존)
+    def _save(row):                              # 결과가 나올 때마다 즉시 저장(중단/재개 안전)
         rf.write(json.dumps(row, ensure_ascii=False) + "\n"); rf.flush()
 
-    res = run_experiment(data, gen, tau=a.tau, imax=a.imax, progress=True, on_result=_save)
+    run_experiment(todo, gen, tau=a.tau, imax=a.imax, progress=True, on_result=_save)
     rf.close()
-    print("결과 %d건 → %s" % (len(res), a.out))
-    from experiment.analyze import summary
-    print("요약:", summary(res))
+    print("→ %s (재실행하면 새로 들어온 케이스만 이어서 처리)" % a.out)
+    print("분석: PYTHONPATH=code python3 -m experiment.analyze --results %s" % a.out)
     print("분석: PYTHONPATH=code python3 -m experiment.analyze --results %s" % a.out)

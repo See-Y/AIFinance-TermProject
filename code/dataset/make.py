@@ -1,57 +1,75 @@
 # -*- coding: utf-8 -*-
-"""1단계: 균형 데이터셋 + LLM 투입용 배치 프롬프트 생성.
-실행: PYTHONPATH=code python3 -m dataset.make --per-bucket 3 --chunk 30
-2-tier: 검색은 --search-imax(저해상도, E_ratio만), 채택본은 --final-imax(E_ratio 격자 + P_full MC).
+"""1단계: 균형 데이터셋 생성(증분 저장 + 재개). 배치 프롬프트는 dataset.batches로 분리(병렬·재개).
+실행: PYTHONPATH=code python3 -m dataset.make --per-bucket 3
+  - 중단 후 다시 실행하면 cases.jsonl을 읽어 이미 채운 셀은 건너뛰고 이어붙인다(--fresh로 새로).
+  - 생성 중에도 dataset.batches/ingest/experiment.run을 병렬로 돌릴 수 있다.
+2-tier: 검색 --search-imax / 채택 --final-imax (P_full은 MC).
 """
 import argparse
 import json
 import os
-from dataset.build import build_cases, write_dataset, DEFAULT_CELLS
-from dataset.render_prompt import batch_prompt
+from dataset.build import build_cases, DEFAULT_CELLS
+
+_BMAP = {"f": "feasible", "b": "borderline", "i": "infeasible"}
 
 
-def build_batches(records, chunk=15):
-    chunks = [records[i:i + chunk] for i in range(0, len(records), chunk)] or [[]]
-    n = len(chunks)
-    return [batch_prompt(c, i + 1, n) for i, c in enumerate(chunks)]
+def _load_counts(cases_path):
+    """기존 cases.jsonl에서 셀별 버킷 카운트 복원(재개용). id 형식 'name-<f/b/i><n>'."""
+    counts = {}
+    if not os.path.exists(cases_path):
+        return counts
+    for line in open(cases_path, encoding="utf-8"):
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            cid = json.loads(line)["id"]
+        except Exception:
+            continue
+        name, _, tag = cid.rpartition("-")
+        if not name or not tag:
+            continue
+        bucket = _BMAP.get(tag[0])
+        if bucket:
+            counts.setdefault(name, {"feasible": 0, "borderline": 0, "infeasible": 0})
+            counts[name][bucket] += 1
+    return counts
 
 
-def make_dataset(per_bucket, seed0=0, search_imax=300, final_imax=800, chunk=15,
-        out="data", cells=None, max_draws=400, progress=True):
+def make_dataset(per_bucket, seed0=0, search_imax=300, final_imax=800,
+                 out="data", cells=None, max_draws=400, progress=True, resume=True):
     cells = cells or DEFAULT_CELLS
-    if progress:
-        print("생성 시작: %d셀 × 버킷당 %d (목표 %d건), 검색imax=%d 최종imax=%d, max_draws=%d"
-              % (len(cells), per_bucket, len(cells) * 3 * per_bucket, search_imax, final_imax, max_draws))
     os.makedirs(out, exist_ok=True)
-    cases_fh = open(os.path.join(out, "cases.jsonl"), "w", encoding="utf-8")
+    cases_path = os.path.join(out, "cases.jsonl")
+    init_counts = _load_counts(cases_path) if (resume and os.path.exists(cases_path)) else {}
+    if progress:
+        have = sum(sum(v.values()) for v in init_counts.values())
+        print("생성: %d셀 × 버킷당 %d (목표 %d건). 기존 %d건 이어서%s. 검색imax=%d 최종imax=%d"
+              % (len(cells), per_bucket, len(cells) * 3 * per_bucket, have,
+                 "" if init_counts else "(새로)", search_imax, final_imax))
+    fh = open(cases_path, "a" if init_counts else "w", encoding="utf-8")
 
-    def _save(rec):                              # 케이스가 나올 때마다 즉시 저장(중단해도 보존)
-        cases_fh.write(json.dumps(rec, ensure_ascii=False) + "\n"); cases_fh.flush()
+    def _save(rec):
+        fh.write(json.dumps(rec, ensure_ascii=False) + "\n"); fh.flush()
 
     recs = build_cases(cells, per_bucket=per_bucket, seed0=seed0, search_imax=search_imax,
-                    final_imax=final_imax, max_draws=max_draws, progress=progress, on_record=_save)
-    cases_fh.close()
-    rdir = os.path.join(out, "render")
-    os.makedirs(rdir, exist_ok=True)
-    batches = build_batches(recs, chunk)
-    for i, b in enumerate(batches, 1):
-        with open(os.path.join(rdir, "batch_%02d.txt" % i), "w", encoding="utf-8") as f:
-            f.write(b)
-    return recs, batches
+                       final_imax=final_imax, max_draws=max_draws, progress=progress,
+                       on_record=_save, init_counts=init_counts)
+    fh.close()
+    return recs
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(description="균형 데이터셋 생성(증분·재개)")
     ap.add_argument("--per-bucket", type=int, default=3)
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--search-imax", type=int, default=300, help="거부표집 검색 격자(E_ratio만)")
-    ap.add_argument("--final-imax", type=int, default=800, help="채택본 최종 격자(E_ratio). P_full은 MC")
-    ap.add_argument("--chunk", type=int, default=30)
+    ap.add_argument("--search-imax", type=int, default=300)
+    ap.add_argument("--final-imax", type=int, default=800)
     ap.add_argument("--max-draws", type=int, default=400)
     ap.add_argument("--out", default="data")
+    ap.add_argument("--fresh", action="store_true", help="기존 cases.jsonl 무시하고 새로 시작")
     a = ap.parse_args()
-    recs, batches = make_dataset(a.per_bucket, a.seed, a.search_imax, a.final_imax, a.chunk, a.out, max_draws=a.max_draws)
-    from collections import Counter
-    print("생성 %d건  버킷 %s" % (len(recs), dict(Counter(r["bucket"] for r in recs))))
-    print("→ %s/cases.jsonl  +  %s/render/batch_*.txt (%d개)" % (a.out, a.out, len(batches)))
-    print("다음: batch_*.txt를 LLM에 붙여넣어 JSONL 응답을 data/nl_in/ 에 저장 → ingest 실행")
+    recs = make_dataset(a.per_bucket, a.seed, a.search_imax, a.final_imax, a.out,
+                        max_draws=a.max_draws, resume=not a.fresh)
+    print("이번 실행 신규 %d건 → %s/cases.jsonl" % (len(recs), a.out))
+    print("다음: PYTHONPATH=code python3 -m dataset.batches   (생성 중에도 반복 실행 가능)")

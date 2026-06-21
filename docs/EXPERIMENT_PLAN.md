@@ -47,28 +47,25 @@ preferred_assets[]
 - **말투**: NL 생성 시 LLM이 자유 다양화(우리가 고정하지 않음).
 - 채점은 **gold Y\* 에만**(스키마엔 유일 gold 없음 — OptiMUS와 동일).
 
-## 6. 실행법
-**① 데이터셋 + LLM 프롬프트**
+## 6. 실행법 (병렬·재개)
+데이터셋 생성(수 시간)과 LLM 실험을 동시에. **모든 단계 증분·재개**(중단해도 보존, 재실행=이어서).
 ```bash
-PYTHONPATH=code python3 -m dataset.make --per-bucket 3 \
-    [--search-imax 300 --final-imax 800 --chunk 30 --max-draws 400 --seed 0]
-# → data/cases.jsonl  +  data/render/batch_*.txt   (진행도 표시)
-```
-**② NL 생성(외부 LLM)** : `batch_*.txt`를 LLM에 투입 → `{"id","nl"}` JSONL → `data/nl_in/<모델>.jsonl` 저장(여러 LLM 가능).
-**③ 합치기**
-```bash
-PYTHONPATH=code python3 -m dataset.ingest   # → data/dataset.jsonl (누락/잉여 리포트)
-```
-**④ 실험 (A vs B)** — Ollama로 Gemma4-12B 구동 후:
-```bash
-# 실행: A, B_off(자가수정X), B_on(자가수정O) 각 케이스 → 채점 → results.jsonl
-PYTHONPATH=code python3 -m experiment.run --dataset data/dataset.jsonl --model gemma4:12b --out data/results.jsonl
-#   옵션: --tau 0.05 --imax 800 --limit N(앞 N건만) --mock(모델 없이 파이프라인 점검)
+# (선택,1회) 실데이터 시장값. 없으면 placeholder.
+PYTHONPATH=code python3 -m core.calibrate
 
-# 분석: 조건/복잡도별 SA·ER, McNemar, 부트스트랩 CI
-PYTHONPATH=code python3 -m experiment.analyze --results data/results.jsonl
+# [터미널 A] 데이터셋 계속 생성(중단→재실행=재개; --fresh=새로)
+PYTHONPATH=code python3 -m dataset.make --per-bucket 3 [--search-imax 300 --final-imax 800 --max-draws 400]
+
+# [반복] 자라는 동안 계속:
+PYTHONPATH=code python3 -m dataset.batches          # NL 미수령 케이스만 배치 emit(증분·중복방지)
+#   → data/render/batch_*.txt 를 LLM에 → {"id","nl"} JSONL 을 data/nl_in/<모델>.jsonl 로 저장
+PYTHONPATH=code python3 -m dataset.ingest           # NL 병합 → data/dataset.jsonl
+PYTHONPATH=code python3 -m experiment.run --model gemma4:12b   # 완료 건 skip, 새 건만 append(재개)
+PYTHONPATH=code python3 -m experiment.analyze       # 현재까지 SA·ER·McNemar·CI
 ```
-(내부적으로 `core.slm.load_ollama`로 모델을 붙이고 `experiment.run.run_experiment`를 돈다.)
+- `dataset.make`/`run`은 기본 재개(`--fresh`로 초기화). `batches`는 이미 배치했거나 NL 받은 id를 건너뛴다.
+- `run --mock` 으로 모델 없이 흐름만 점검. `run --limit N` 으로 앞 N건 빠른 스모크.
+- 내부: `experiment.run`이 `core.slm.load_ollama`로 모델을 붙이고 `run_experiment`를 돈다.
 
 ## 7. 측정·통계
 헤드라인 **SA(τ=0.05)** + **ER**. 보조 `|ΔE_ratio|·|ΔP_full|`·과낙관 부호. factor/bucket별.

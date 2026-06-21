@@ -44,3 +44,10 @@ def test_on_record_fires_per_case():
     recs = build_cases(CELLS, per_bucket=1, seed0=0, search_imax=120, final_imax=200,
                        max_draws=45, on_record=saved.append)
     assert len(saved) == len(recs) and saved == recs
+
+
+def test_resume_init_counts_skips_full_cell():
+    full = {"C": {"feasible": 1, "borderline": 1, "infeasible": 1}}
+    recs = build_cases(CELLS, per_bucket=1, seed0=0, search_imax=120, final_imax=200,
+                       max_draws=45, init_counts=full)
+    assert recs == []          # 이미 다 찼으면 신규 0

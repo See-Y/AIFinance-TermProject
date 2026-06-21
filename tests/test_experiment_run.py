@@ -82,3 +82,11 @@ def test_on_result_fires_per_case():
     saved = []
     res = run_experiment([case, case], gen, imax=IMAX, on_result=saved.append)
     assert len(saved) == 2 and saved == res
+
+
+def test_done_ids_reads_results(tmp_path):
+    from experiment.run import _done_ids
+    p = tmp_path / "results.jsonl"
+    p.write_text(json.dumps({"id": "R1"}) + "\n" + json.dumps({"id": "R2"}) + "\n", encoding="utf-8")
+    assert _done_ids(str(p)) == {"R1", "R2"}
+    assert _done_ids(str(tmp_path / "nope.jsonl")) == set()

@@ -8,30 +8,30 @@
 ## 코드 구조 (`code/`)
 | 패키지 | 역할 |
 |---|---|
-| `core/` | 공유: `config`(시장가정·calibrate 로더)·`youth`(청년 정책상품)·`calibrate`·`slm`(LLM 어댑터) |
-| `solver/` | GBWM DP: `dp`(단일목표 부분충족)·`multigoal`(우선순위 다목표)·`frontier`·`validate`(검증) |
-| `dataset/` | 케이스 생성: `sample`(스키마 표집)·`gold`(스키마→DP→정답)·`build`·`make`(실행)·`render_prompt`·`ingest` |
+| `core/` | 공유: `config`(시장가정·calibrate 로더)·`youth`(청년상품)·`calibrate`(실데이터 μ/Σ)·`slm`(LLM 어댑터) |
+| `solver/` | GBWM DP: `dp`·`multigoal`·`frontier`·`validate` |
+| `dataset/` | 케이스 생성: `sample`·`gold`·`build`·`make`(생성)·`batches`(LLM 배치)·`ingest`(병합) |
 | `experiment/` | A vs B: `prompt_a/b`·`run_a`·`run_b`·`schema_validate`·`grade`·`run`·`analyze` |
 
-## 빠른 실행 (3단계)
-```bash
-# 1) 데이터셋 + LLM 투입용 프롬프트 생성
-PYTHONPATH=code python3 -m dataset.make --per-bucket 3
-#    → data/cases.jsonl + data/render/batch_*.txt
+## 병렬·재개 워크플로
+데이터셋 생성(수 시간)과 LLM 실험을 **동시에** 굴린다. 모든 단계가 증분·재개 가능(중단해도 보존, 재실행=이어서).
 
-# 2) batch_*.txt 를 LLM(Gemma4-12B 등)에 붙여넣어 {"id","nl"} JSONL 응답을
-#    data/nl_in/<모델명>.jsonl 로 저장  (여러 LLM 가능)
-
-# 3) NL을 합쳐 최종 데이터셋
-PYTHONPATH=code python3 -m dataset.ingest        # → data/dataset.jsonl
-```
-실험(A vs B) — Ollama로 Gemma4-12B 구동 후:
 ```bash
-PYTHONPATH=code python3 -m experiment.run --dataset data/dataset.jsonl --model gemma4:12b
-#   → data/results.jsonl   (--mock 로 모델 없이 파이프라인만 점검 가능)
-PYTHONPATH=code python3 -m experiment.analyze --results data/results.jsonl
-#   → 조건/복잡도별 SA·ER, McNemar, 부트스트랩 CI
+# (선택, 1회) 실데이터 시장값. 없으면 placeholder로 진행.
+PYTHONPATH=code python3 -m core.calibrate
+
+# [터미널 A] 데이터셋 계속 생성 — 중단 후 재실행하면 이어서(재개)
+PYTHONPATH=code python3 -m dataset.make --per-bucket 3        # data/cases.jsonl 증분
+
+# [반복] 데이터가 자라는 동안 아래를 계속 돌린다
+PYTHONPATH=code python3 -m dataset.batches                    # NL 아직 안 받은 케이스만 배치 emit
+#   → data/render/batch_*.txt 를 LLM(Gemma4-12B 등)에 넣어
+#     {"id","nl"} JSONL 응답을 data/nl_in/<모델>.jsonl 로 저장
+PYTHONPATH=code python3 -m dataset.ingest                     # NL 병합 → data/dataset.jsonl (증가)
+PYTHONPATH=code python3 -m experiment.run --model gemma4:12b  # 새 케이스만 이어서 실행(재개) → data/results.jsonl
+PYTHONPATH=code python3 -m experiment.analyze                 # 현재까지 결과 분석(언제든)
 ```
+`experiment.run --mock` 로 모델 없이 파이프라인만 점검 가능. 자세한 옵션·설명은 `docs/EXPERIMENT_PLAN.md` §6.
 
 ## 테스트
 ```bash
@@ -39,5 +39,4 @@ PYTHONPATH=code pytest tests/        # 전부 그린
 ```
 
 ## 기타 문서
-`docs/prior_art.md`(선행연구·신규성) · `docs/gbwm_autoformulation.md`(형식 근거) · `docs/appendix/`(청년정책·과제명세).
-옛 반복 문서는 `legacy/`.
+`docs/prior_art.md`(선행연구·신규성) · `docs/gbwm_autoformulation.md`(형식 근거) · `docs/appendix/`(청년정책·과제명세) · 옛 반복 문서는 `legacy/`.
