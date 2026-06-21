@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """자동 데이터셋 생성기: 표집→DP gold→버킷→거부표집(최선노력). NL은 외부 생성.
+2-tier 비용절감: 거부표집 검색은 저해상도+E_ratio만(p_full skip), 채택된 케이스만 최종 풀계산(E_ratio 격자 + P_full MC).
 말투는 사전 enum이 아니라 NL 생성 시 LLM이 자유 다양화(render_prompt 지시).
 """
 import itertools
@@ -27,9 +28,9 @@ def _record(cid, schema, goals, factors, bucket):
             "bucket": bucket, "render_prompt": render_prompt(schema)}
 
 
-def generate(cells, per_bucket=3, seed0=0, imax=600, max_draws=300, progress=False):
-    """cells = [(name, factors), ...]. 셀마다 버킷별 per_bucket개를 거부표집(최선노력).
-    progress=True면 셀별 draw·버킷 카운트를 실시간 출력."""
+def generate(cells, per_bucket=3, seed0=0, search_imax=300, final_imax=800, max_draws=300, progress=False):
+    """셀마다 버킷별 per_bucket개를 거부표집(최선노력).
+    검색=search_imax+E_ratio만(p_full skip), 채택=final_imax+P_full MC."""
     import sys
     records = []
     ncell = len(cells)
@@ -40,12 +41,13 @@ def generate(cells, per_bucket=3, seed0=0, imax=600, max_draws=300, progress=Fal
             rng = np.random.default_rng([seed0, ci, draw])
             draw += 1
             schema = sample_schema(factors, rng)
-            goals = gold(schema, imax=imax)["goals"]
-            b = bucket_of(goals)
+            sgoals = gold(schema, imax=search_imax, p_full="skip")["goals"]
+            b = bucket_of(sgoals)
             if counts[b] < per_bucket:
                 counts[b] += 1
                 cid = "%s-%s%d" % (name, b[0], counts[b])
-                records.append(_record(cid, schema, goals, factors, b))
+                fgoals = gold(schema, imax=final_imax, p_full="mc")["goals"]
+                records.append(_record(cid, schema, fgoals, factors, b))
             if progress:
                 sys.stdout.write("\r  [%d/%d] %-9s draw %3d | 가능 %d 경계 %d 불가 %d (%d/%d)   "
                                  % (ci + 1, ncell, name, draw, counts["feasible"], counts["borderline"],

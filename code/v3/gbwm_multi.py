@@ -24,7 +24,7 @@ def _cashflow(monthly_contrib, base_flows, reserved, T):
     return cf
 
 
-def diagnose(W0, monthly_contrib, goals, ports, base_flows=None, imax=400):
+def diagnose(W0, monthly_contrib, goals, ports, base_flows=None, imax=400, p_full="grid"):
     base_flows = base_flows or {}
     order = sorted(goals, key=lambda g: g.get("priority") or 999)
     reserved = {}
@@ -32,7 +32,7 @@ def diagnose(W0, monthly_contrib, goals, ports, base_flows=None, imax=400):
     for g in order:
         T = int(round(g["horizon_months"])); G = float(g["target"])
         cf = _cashflow(monthly_contrib, base_flows, reserved, T)
-        out = goal_outcome(W0, T, G, ports, cf, imax)
+        out = goal_outcome(W0, T, G, ports, cf, imax, p_full=p_full)
         results.append({"label": g["label"], "priority": g.get("priority"),
                         "horizon_months": T, "target": G, **out})
         reserved[T] = reserved.get(T, 0.0) + G    # 이 목표를 하위에 대해 예약

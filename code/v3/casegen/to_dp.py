@@ -84,7 +84,7 @@ def lower(schema):
     return W0, contrib, base_flows, goals, ports
 
 
-def gold(schema, imax=1000):
+def gold(schema, imax=1000, p_full="grid"):
     """스키마 → 목표별 gold Y* = {E_ratio, P_full}."""
     W0, contrib, base_flows, goals, ports = lower(schema)
-    return diagnose(W0, contrib, goals, ports, base_flows=base_flows, imax=imax)
+    return diagnose(W0, contrib, goals, ports, base_flows=base_flows, imax=imax, p_full=p_full)
