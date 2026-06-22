@@ -51,21 +51,74 @@ LLM에게 ``이 목표 가능?''을 직접 물으면 그럴듯하지만 \textbf{
 동기는 ``LLM+솔버가 좋다''는 주장을 넘어 \textbf{그 이득을 정량화}하고, 입력 복잡도가 그 이득을 어떻게
 바꾸는지(어디서 깨지는지)를 밝히는 것이다.
 
-\section{선행연구와 위치}
-\textbf{Autoformulation.} 자연어를 형식 최적화 문제로 바꾸는 연구는 성숙했다: NL4Opt(개체 인식
-$\rightarrow$ logical form $\rightarrow$ LP 컴파일), OptiMUS(멀티에이전트·단위/차원 self-reflection·
-솔버 피드백), OptiMind(로컬 20B, 클래스 힌트$+$솔버 피드백$+$다수결), Astorga 등(ICML 2025, 형식화
-공간 MCTS$+$SMT 동치 가지치기). 즉 \emph{NL$\rightarrow$IR/DSL$\rightarrow$솔버, 검증·자가수정}
-메커니즘은 이미 확립되어 있다.
+\section{선행연구}
+자연어 형식화(autoformulation), GBWM 결정론 정식화, 자가수정 닫힌루프는 각각 성숙했으나, 이들을
+\emph{retail 다목표 GBWM 도달가능성 진단}으로 통합한 사례는 우리가 조사한 범위에서 없었다. 본 절은
+계열별로 정리하고(검증 등급 표기: 원문확인 / preprint·2차), 마지막에 공백을 진술한다.
 
-\textbf{GBWM 정식화.} Das--Ostrov의 동적계획(1차원 자산 격자 위 후향귀납으로 $P(W_T\ge G)$ 최대화)을
-본 프로젝트가 \textbf{채택}한다. Kim--Lee 계열의 다단계 확률 목표계획(LP, preemptive lexicographic)은
-시나리오트리·비예측제약이 LLM 형식화에 취약하고 계산부담이 커 \textbf{미채택}(대비용으로만 언급).
+\subsection{Autoformulation: 자연어 $\rightarrow$ 형식 최적화}
+자연어를 형식 최적화 문제로 바꾸는 연구는 빠르게 성숙했다. \textbf{NL4Opt}(NeurIPS 2022)는 개체인식
+$\rightarrow$ logical form(중간표현) $\rightarrow$ LP 컴파일로 LLM이 코드를 직접 쓰지 않는다.
+\textbf{Grammar Prompting}(Wang 외, NeurIPS 2023)은 최소특화 문법을 예측하고 Earley 제약
+디코딩으로 \emph{문법적 유효성}을 보장한다(오버헤드 낮음). \textbf{Autoformulation via
+MCTS}(Astorga 외, ICML 2025)는 NL$\rightarrow$모델 공간을 몬테카를로 트리탐색과 기호 가지치기로
+탐색한다. \textbf{OptiMUS}는 멀티에이전트(형식화/프로그래밍/평가)와 단위$\cdot$차원 self-reflection,
+저신뢰 시 사용자 질의를 결합하고, \textbf{OptiMind}(로컬 20B)는 문제클래스 힌트$+$솔버 피드백$+$다수결을
+쓴다. \textbf{ReLoop}/\textbf{OptiRepair} 등은 solver-in-the-loop 자가수정과 함께
+\emph{feasibility--correctness gap}(코드가 돌고 해도 의미가 틀린 silent failure)을 지적한다.
+표현 패러다임은 (a) 대수모델 코드 직접생성(구문$\cdot$인덱싱 오류 잦음), (b) 중간표현/스키마(파싱과
+실행 분리로 신뢰$\uparrow$), (c) 실행코드 직접생성으로 나뉘며, 본 연구는 작은 로컬 LLM에 안전한
+\textbf{(b)}를 택한다.
 
-\textbf{신규성(정직).} 메커니즘 자체는 신규가 아니다. 그러나 \emph{우리가 조사한 범위에서},
-잠금-유동성 정책상품(청년미래적금·주택드림청약 등)을 포함한 retail 다목표 GBWM 도달가능성 진단으로
-autoformulation을 좁혀 실증한 사례는 발견되지 않았다. 따라서 본 연구의 기여는 \textbf{통합·응용·실증}
-이며, 이는 텀프로젝트 범위로 정직하게 방어된다.
+\subsection{GBWM 결정론 정식화}
+Statman$\cdot$Das$\cdot$Markowitz$\cdot$Scheid(2010)는 mental accounting을 mean--variance와 정합화하여
+위험을 변동성이 아닌 \emph{목표 미달 확률}로 정의했다. \textbf{Das, Ostrov 외}는 ``A New Approach to
+GBWM''(J.\ Investment Management; \textbf{Harry Markowitz Best Paper 2019})에서 도달확률을 정의하고,
+``Dynamic Portfolio Allocation in GBWM''(2020)에서 \textbf{격자 후향 동적계획(DP)}으로 도달확률을
+최대화한다 --- 본 연구 솔버의 정통 근거다. 지도교수 라인인 \textbf{Kim, Kwon, Lee 외}(Quantitative
+Finance 20(3), 2020)는 다목표$\cdot$다기간을 우선순위 lexicographic LP(MSGP)로, \textbf{Kim, Lee
+외}(Annals of Operations Research 313, 2022)는 시나리오트리 차원폭발을 uncertainty set 기반
+SOCP(robust)로 푼다. Bae, Lee 외(2024)는 목표 연기(postponement)를 다룬다. 연속시간 HJB나 RL 기반
+GBWM(G-Learner/GIRL)은 더 일반적이나 단기$\cdot$소액 retail에는 과하다. 계산법으로는 \textbf{후향
+DP}가 중간 현금흐름(월 적립)을 정확히 통합하고 표본 과낙관이 없어, 운 좋은 소수경로가 과낙관을 부르는
+forward Monte Carlo나 적립을 무시하는 단일기간 MVO보다 본 과제에 적합하다 --- 따라서 DP를 채택한다.
+
+\subsection{금융에서의 LLM$\cdot$자가수정$\cdot$신경--결정론 닫힌루프}
+\textbf{Hubble}(arXiv 2604.09601, 2026)은 ``LLM을 무제약 코드생성기로 두지 않고 해석가능 연산자
+트리로 제한하며, 결정론 파이프라인으로 모든 후보를 검증하고 진단을 다음 라운드에 되먹인다''고 보고하여
+본 연구의 \emph{스키마 제한$+$검증$+$자가수정}과 정확히 호응한다(단 알파팩터 발굴용이라 인간 재무
+feasibility 모듈은 없다). FolioLLM은 선호$\rightarrow$검색$\rightarrow$MVO 비중을, Wu 외는
+NL$\rightarrow$매매 DSL을, ReOpt-LLM은 NL 업데이트$\rightarrow$모델 패치$\rightarrow$retry 수리
+루프를, LM4Plan은 NL$\rightarrow$PDDL$+$VAL 검증 루프를 다룬다. 자가수정 일반의 한계는 서베이(TACL)와
+Self-Correction Bench가 정리한다. (일부 비peer$\cdot$약한 출처는 검증 결과 핵심 인용에서 제외하였다.)
+
+\subsection{추정$\cdot$통계 토대와 LLM 한계}
+\textbf{Ledoit--Wolf} 수축(constant-correlation 타깃)으로 공분산을 안정화하고, \textbf{Chopra \&
+Ziemba(1993)}가 보인 ``기대수익 추정오차가 공분산 오차보다 10$\sim$20배 치명''에 근거해 $\mu$는 보수적
+공표 CMA를 쓴다. 한편 LLM은 표면 휴리스틱이 암묵적 실행가능성 제약을 덮어써(arXiv 2603.29025) 불가능한
+목표에도 낙관 동조하며, 장기 다단계 계획에서 신뢰성이 저하되고 과신(overconfidence)이 체계적이다 ---
+이는 ``계산$\cdot$판정은 결정론 엔진에 맡긴다''는 본 설계의 직접적 정당화다. 한국어 금융 NLP 자원(Won,
+KFinEval-Pilot, eKoNLPy)은 존재하나 목표-feasibility/autoformulation 과제는 부재하여, 자체 데이터
+구성이 필요하다.
+
+\subsection{신규성과 공백}
+\begin{table}[h]\centering\small
+\caption{선행 시스템 커버리지. ($\bullet$ 있음, $\circ$ 부분/약함, -- 없음)}\label{tab:cover}
+\begin{tabular}{lccccc}
+\toprule
+시스템 & NL 입력 & 형식화 & 자가수정 & GBWM feasibility & 잠금 정책상품 \\ \midrule
+Das--Ostrov / Lee     & --      & --      & --      & $\bullet$(DP/LP) & -- \\
+Hubble                & (퀀트)  & $\bullet$ & $\bullet$ & --(알파팩터) & -- \\
+OptiMUS / Astorga     & $\bullet$ & $\bullet$ & $\bullet$ & --(일반 OR) & -- \\
+FolioLLM / Wu         & $\circ$ & $\circ$ & --      & --(비중/매매) & -- \\
+\textbf{본 연구}      & $\bullet$(한) & $\bullet$(스키마) & $\bullet$ & $\bullet$(부분충족 DP) & $\bullet$ \\ \bottomrule
+\end{tabular}
+\end{table}
+선행은 두 계보로 갈린다: \textbf{(A) 코드 정밀 컴파일$\cdot$자가수정}(Hubble, OptiMUS --- 재무
+feasibility 모듈 없음)과 \textbf{(B) 자산관리 GBWM}(Das, Lee --- 자연어/자가수정 없음). 본 연구는
+\textbf{A의 형식화$\cdot$자가수정을 B의 GBWM-DP 앞단에 결합}하고, 한국 청년의 잠금-유동성 정책상품으로
+범위를 좁혀 실증한다. 따라서 기여는 새 알고리즘이 아니라 \textbf{통합$\cdot$응용$\cdot$정량 실증}이며,
+이는 텀프로젝트 범위로 정직하게 방어된다.
 
 \section{제안 방법}
 \textbf{파이프라인.} 자연어 $\rightarrow$ [LLM autoformulation: JSON 스키마] $\rightarrow$ [스키마
