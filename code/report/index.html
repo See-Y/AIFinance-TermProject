@@ -1,0 +1,144 @@
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>사회초년생 다목표 GBWM — 자연어 autoformulation × DP</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="summary.js"></script>
+<style>
+:root{--ink:#1a2233;--mut:#5b6472;--bd:#e3e7ee;--ac:#2a4d9b;--ac2:#5b8def;--bg:#f7f9fc}
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans KR",system-ui,sans-serif;color:var(--ink);
+background:var(--bg);line-height:1.65}.wrap{max-width:920px;margin:0 auto;padding:32px 22px 80px}
+h1{font-size:26px;line-height:1.35;margin:0 0 6px}h2{font-size:19px;margin:34px 0 10px;padding-bottom:6px;
+border-bottom:2px solid var(--ac);color:var(--ac)}h3{font-size:15px;margin:18px 0 6px}
+.sub{color:var(--mut);font-size:14px}.card{background:#fff;border:1px solid var(--bd);border-radius:12px;
+padding:18px 20px;margin:14px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:680px){.grid{grid-template-columns:1fr}}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace}
+pre{background:#0f1626;color:#e6edf7;padding:14px 16px;border-radius:10px;overflow:auto;font-size:13px}
+.kbox{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0}.kpi{background:#fff;border:1px solid var(--bd);
+border-radius:10px;padding:12px 16px;min-width:130px}.kpi b{display:block;font-size:22px;color:var(--ac)}
+.kpi span{font-size:12px;color:var(--mut)}.pill{display:inline-block;background:#eef3fc;color:var(--ac);
+border-radius:999px;padding:2px 10px;font-size:12px;margin-left:6px}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
+.flow b{background:#eef3fc;color:var(--ac);border-radius:8px;padding:6px 10px;color:var(--ink)}
+ul{margin:6px 0 6px 2px;padding-left:18px}li{margin:3px 0}.note{font-size:13px;color:var(--mut)}
+canvas{max-height:300px}
+</style></head><body><div class="wrap">
+
+<h1>지저분한 자연어를 형식화하는 사회초년생 다목표 GBWM</h1>
+<div class="sub">자연어 autoformulation × 결정론적 동적계획(DP) 솔버 · IE412 Term Project
+<span class="pill" id="livepill">데이터 로딩…</span></div>
+
+<div class="card"><b>한 줄 요약.</b> 사회초년생의 지저분한 한국어 재무 상담을 작은 LLM이 <b>JSON 스키마로
+형식화</b>하고 <b>결정론 GBWM DP</b>가 목표별 달성도를 계산한다. 핵심 실험은
+<b>순수 LLM(A)</b> vs <b>LLM+DP(B, 자가수정±)</b>의 정답 일치율을 입력 복잡도별로 비교하는 것.</div>
+
+<h2>1. 문제 · 동기</h2>
+<p>재무 목표 달성 판단은 <b>우선순위·현금흐름·유동성 잠금·시장 불확실성</b>을 동시에 고려하는 다목표·
+다기간 최적화다. 사용자는 이를 자연어로 모호하게 말한다. LLM에 직접 물으면 그럴듯하나 <b>검증 불가·과낙관</b>
+위험이 있고, 결정론 솔버는 정확하나 정형 입력이 필요하다. 둘을 잇는 길이 <b>autoformulation</b>이며,
+본 연구는 그 이득을 <b>정량화</b>하고 복잡도가 어디서 깨뜨리는지를 본다.</p>
+
+<h2>2. 파이프라인</h2>
+<div class="card"><div class="flow">
+<b>스키마 표집</b> → <b>DP로 정답 계산</b> → <b>LLM이 지저분한 NL 생성</b> →
+<b>A: 순수 LLM 직접 추정</b> / <b>B: LLM→스키마→(검증·자가수정)→DP</b> → <b>정답과 채점</b> → <b>복잡도별 비교</b>
+</div></div>
+
+<h2>3. 방법</h2>
+<div class="grid">
+<div class="card"><h3>GBWM DP 솔버 (Das–Ostrov)</h3>
+<ul><li>월 단위, 로그격자 후향 재귀.</li>
+<li><b>부분 충족</b>: 답 = 기대충족비율 <code>E_ratio</code> + 완전달성확률 <code>P_full</code>(최적정책 몬테카를로).</li>
+<li>다목표 = 우선순위 순차예약(근사).</li>
+<li>시장 μ=CMA, Σ=실데이터 Ledoit–Wolf. 청년 정책상품 = 납입스케줄+만기수령+잠금.</li></ul></div>
+<div class="card"><h3>Autoformulation (스키마-IR)</h3>
+<ul><li>LLM은 코드를 짜지 않고 <b>고정 GBWM-DP JSON 스키마를 채움</b>(파라메트릭).</li>
+<li>타입·범위·청년자격·납입한도·우선순위 <b>검증</b>.</li>
+<li>실패 시 <b>검증오류 피드백 자가수정 루프</b>(≤3회).</li>
+<li>LLM 생성 코드 미실행 → 안전.</li></ul></div>
+</div>
+
+<h2>4. 실험 설계</h2>
+<div class="card">
+<b>조건</b> — A(순수 LLM 직접) / B(LLM→스키마→DP) / B+자가수정.<br>
+<b>측정</b> — <b>SA</b>(정답 일치, |Δ|≤0.05) · <b>ER</b>(B 유효산출률) · 과낙관 · McNemar · 부트스트랩 CI.<br>
+<b>독립변수(복잡도)</b> — 목표 수 · 잠금계좌 · 고정지출 · 수입원 · 선호모드(전조합 셀, 1:1:1 버킷).<br>
+<b>정답</b> — 케이스를 구성해 DP로 미리 계산(비순환). 채점은 답에만. 자동·결정론(LLM-judge 미사용).
+모델: 로컬 Gemma 4-12B.
+</div>
+
+<h2>5. 결과 <span class="note" id="livenote"></span></h2>
+<div class="kbox" id="kpis"></div>
+<div class="grid">
+<div class="card"><h3>조건별 SA·ER</h3><canvas id="c1"></canvas></div>
+<div class="card"><h3>목표 수에 따른 SA (복잡도)</h3><canvas id="c2"></canvas></div>
+</div>
+<div class="grid">
+<div class="card"><h3>버킷별 SA</h3><canvas id="c3"></canvas></div>
+<div class="card"><h3>해석</h3><ul>
+<li>B가 A를 큰 폭·통계적으로 유의하게 앞섬(McNemar).</li>
+<li>자가수정은 ER을 크게 끌어올림(유효 스키마 복구).</li>
+<li>목표 수가 늘면 순수 LLM(A)이 급락 — B는 우위 유지.</li>
+<li class="note">목표 3~4개 구간은 표본이 더 쌓이면 갱신.</li></ul></div>
+</div>
+<p class="note">※ 위 수치·그래프는 <code>experiment.report</code>가 <code>results.jsonl</code>에서 생성한 것으로,
+실험이 진행될수록 <code>python -m experiment.report</code> 재실행 + 새로고침으로 갱신된다.</p>
+
+<h2>6. 직접 돌리는 법</h2>
+<p>생성(수 시간)과 실험을 <b>병렬</b>로. 모든 단계 증분·재개 가능.</p>
+<pre>
+# (선택,1회) 실데이터 시장값
+PYTHONPATH=code python -m core.calibrate
+
+# [터미널 A] 데이터셋 계속 생성(중단→재실행=재개)
+PYTHONPATH=code python -m dataset.make --per-bucket 3
+
+# [반복] 자라는 동안:
+PYTHONPATH=code python -m dataset.batches        # NL 미수령 케이스만 배치 emit
+#   → batch_*.txt 를 LLM에 → 응답 텍스트를 reply.txt 로 저장
+PYTHONPATH=code python -m dataset.collect reply.txt Gemini Pro 3.1   # 모델명과 함께 자동 매칭→dataset.jsonl
+PYTHONPATH=code python -m experiment.run --model gemma4:12b --workers 3   # 새 케이스만 이어서
+PYTHONPATH=code python -m experiment.report      # 그래프·표 갱신 → 이 페이지 새로고침
+</pre>
+
+<h2>7. 한계 (정직)</h2>
+<ul>
+<li>스키마-채우기 ≠ 모델 합성(파라메트릭 autoformulation).</li>
+<li>다목표 = 순차예약 근사(완전 joint DP 향후).</li>
+<li>답은 <b>시장 모형에 조건부</b> — 미래수익·충격·중대질병 등은 범위 밖(백테스트 아님).</li>
+<li>합성 케이스 외적타당도 · 소표본(CI 보고) · LLM 비결정성(시드) · 단일 생성자 편향.</li>
+<li>현재 목표 3~4개 구간 데이터 부족.</li>
+</ul>
+<p class="note">AI 도구: 설계·구현(TDD)·NL 패러프레이즈에 AI 사용. 정답은 결정론 코드로 계산, 자동 채점,
+테스트/생성 모델 분리(누수 차단). 전 산출물 저자 검증.</p>
+
+<script>
+(function(){
+  var S=window.SUMMARY; if(!S){document.getElementById('livepill').textContent='summary.js 없음 — report 실행 필요';return;}
+  var C=["A","B_off","B_on"], L={A:"A (LLM only)",B_off:"B (LLM+DP)",B_on:"B+자가수정"};
+  var col={A:"#bdbdbd",B_off:"#5b8def",B_on:"#2a4d9b"};
+  document.getElementById('livepill').textContent="N="+S.n+" · "+S.generated;
+  document.getElementById('livenote').textContent="(현재 N="+S.n+"건, 진행 중)";
+  // KPIs
+  function pc(x){return x==null?"–":(100*x).toFixed(1)+"%";}
+  var mc=S.mcnemar.A_vs_Boff, ci=S.ci_Boff_minus_A;
+  var k=[["SA (A)",pc(S.conditions.A.SA)],["SA (B)",pc(S.conditions.B_off.SA)],
+         ["SA (B+자가수정)",pc(S.conditions.B_on.SA)],["ER (B+자가수정)",pc(S.conditions.B_on.ER)],
+         ["B−A 차이",pc(ci.point)+" CI["+pc(ci.lo)+","+pc(ci.hi)+"]"]];
+  document.getElementById('kpis').innerHTML=k.map(function(r){return '<div class="kpi"><b>'+r[1]+'</b><span>'+r[0]+'</span></div>';}).join('');
+  function bars(id,labels,series,opt){new Chart(document.getElementById(id),{type:'bar',
+    data:{labels:labels,datasets:series},options:Object.assign({responsive:true,scales:{y:{beginAtZero:true,max:1,
+    ticks:{callback:function(v){return (v*100)+'%';}}}},plugins:{legend:{labels:{boxWidth:12,font:{size:11}}}}},opt||{})});}
+  // c1 conditions SA/ER
+  bars('c1',C.map(function(c){return L[c];}),[
+    {label:'SA',data:C.map(function(c){return S.conditions[c].SA;}),backgroundColor:'#2a4d9b'},
+    {label:'ER',data:C.map(function(c){return S.conditions[c].ER;}),backgroundColor:'#9bbcf0'}]);
+  // c2 by n_goals
+  var ng=Object.keys(S.by_ngoals).sort();
+  bars('c2',ng,C.map(function(c){return {label:L[c],data:ng.map(function(g){return S.by_ngoals[g][c];}),backgroundColor:col[c]};}));
+  // c3 by bucket
+  var bk=["feasible","borderline","infeasible"].filter(function(b){return S.by_bucket[b];});
+  bars('c3',bk,C.map(function(c){return {label:L[c],data:bk.map(function(b){return S.by_bucket[b][c];}),backgroundColor:col[c]};}));
+})();
+</script>
+</div></body></html>
