@@ -90,3 +90,23 @@ def test_done_ids_reads_results(tmp_path):
     p.write_text(json.dumps({"id": "R1"}) + "\n" + json.dumps({"id": "R2"}) + "\n", encoding="utf-8")
     assert _done_ids(str(p)) == {"R1", "R2"}
     assert _done_ids(str(tmp_path / "nope.jsonl")) == set()
+
+
+def test_b_on_reuses_when_b_off_ok():
+    s, case = _case(seed=3)
+    calls = {"n": 0}
+    def gen(p):
+        calls["n"] += 1
+        return (json.dumps(s, ensure_ascii=False) if "스키마" in p
+                else json.dumps({"goals": case["gold_Y"]}, ensure_ascii=False))
+    row = run_case(case, gen, imax=IMAX)
+    assert row["B_off"]["exec_ok"] and row["B_on"]["exec_ok"]
+    assert calls["n"] == 2          # A + B_off만 (B_on은 재사용, gen 추가호출 X)
+
+
+def test_run_experiment_workers_parallel():
+    s, case = _case(seed=4)
+    gen = lambda p: (json.dumps(s, ensure_ascii=False) if "스키마" in p
+                     else json.dumps({"goals": case["gold_Y"]}, ensure_ascii=False))
+    res = run_experiment([case, case, case], gen, imax=IMAX, workers=3)
+    assert len(res) == 3 and all("B_off" in r for r in res)
