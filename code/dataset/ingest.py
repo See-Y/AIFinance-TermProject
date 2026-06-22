@@ -66,7 +66,8 @@ def ingest(cases_path, nl_dir, out_path):
         for fn in sorted(os.listdir(nl_dir)):
             if fn.endswith((".jsonl", ".json", ".txt")):
                 for cid, text, model in _records(os.path.join(nl_dir, fn)):
-                    nl[cid] = (text, model or fn)
+                    if cid not in nl:                 # 기존 유지(덮어쓰지 않음)
+                        nl[cid] = (text, model or fn)
     rows, matched, missing = [], 0, 0
     for cid, r in cases.items():
         if cid in nl:
