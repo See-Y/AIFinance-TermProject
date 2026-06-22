@@ -53,3 +53,10 @@ def test_usable_locked_before_maturity():
     segs = [{"amount": 400_000, "start": 0, "end": 36}]
     assert Y.usable_value_for_goal_path(0, segs, 12, "일반", "future") == 0.0      # 만기 전 잠금
     assert Y.usable_value_for_goal_path(0, segs, 40, "일반", "future") > 0.0       # 만기 후 사용
+
+
+def test_path_null_start_end_treated_as_full():
+    mat = Y.PRODUCTS["future"]["maturity_months"]
+    v = Y.matured_value_path(0, [{"amount": 300_000, "start": None, "end": None}], "일반", "future")
+    full = Y.matured_value_path(0, [{"amount": 300_000, "start": 0, "end": mat}], "일반", "future")
+    assert abs(v - full) < 1.0

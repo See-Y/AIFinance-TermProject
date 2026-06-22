@@ -111,11 +111,15 @@ def usable_value_for_goal(monthly, horizon_months, tier, product="future"):
 def _contrib_array(segments, mat, cap):
     c = [0.0] * mat
     for seg in (segments or []):
-        a = min(float(seg["amount"]), cap)
-        s = max(0, int(seg.get("start", 0)))
-        e = seg.get("end", None)
+        amt = seg.get("amount")
+        if amt is None:
+            continue
+        a = min(float(amt), cap)
+        s = seg.get("start")
+        s = 0 if s is None else max(0, int(s))
+        e = seg.get("end")
         e = mat if e is None else min(mat, int(e))
-        for t in range(s, max(s, e)):
+        for t in range(s, max(s, min(e, mat))):
             c[t] = a
     return c
 

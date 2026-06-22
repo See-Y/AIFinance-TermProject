@@ -66,3 +66,12 @@ def test_run_b_self_correct_exhausts():
         return seq.pop(0)
     r = run_b("nl", gen, self_correct=True, max_iter=3, imax=200)
     assert r["exec_ok"] is False and r["iters"] == 3
+
+
+def test_run_b_handles_null_start_no_crash():
+    s = _schema(seed=1, locked=1)
+    if s["accounts_locked"]:
+        s["accounts_locked"][0]["contributions"][0]["start"] = None   # LLM이 null 준 상황
+    gen = lambda p: json.dumps(s, ensure_ascii=False)
+    r = run_b("nl", gen, imax=200)
+    assert r["exec_ok"] is True            # 크래시 없이 실행

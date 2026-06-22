@@ -66,6 +66,10 @@ def schema_validate(schema):
                 E.append("accounts_locked[%d] 납입액 숫자 필요" % i)
             elif amt > cap:
                 E.append("accounts_locked[%d] 납입 %s>한도 %s" % (i, amt, cap))
+            for key in ("start", "end"):
+                v = seg.get(key) if isinstance(seg, dict) else None
+                if v is not None and not _isnum(v):
+                    E.append("accounts_locked[%d] 납입.%s 숫자/누락만 허용" % (i, key))
 
     pa = schema.get("preferred_assets", []) or []
     if not isinstance(pa, list) or any(x not in ASSETS for x in pa):
