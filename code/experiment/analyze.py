@@ -77,4 +77,5 @@ if __name__ == "__main__":
         for k, v in by_group(res, fac).items():
             print(" ", k, {c: (d.get("SA") if isinstance(d, dict) else d) for c, d in v.items()})
     print("McNemar A vs B_off:", mcnemar(res, "A", "B_off"))
-    print("McNemar B_off vs B_on:", mcnemar(res, 
+    print("McNemar B_off vs B_on:", mcnemar(res, "B_off", "B_on"))
+    print("부트스트랩 CI SA(B_off−A):", bootstrap_ci_sa_diff(res, "A", "B_off"))

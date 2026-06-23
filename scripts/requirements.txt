@@ -9,3 +9,4 @@ pandas
 transformers
 accelerate
 torch
+matplotlib

@@ -90,7 +90,7 @@ def generate(results_path=None, out=None):
         f.write("window.SUMMARY = " + json.dumps(summ, ensure_ascii=False) + ";\n")
 
     # ── index.html 인라인 데이터 삽입 ──
-    html_path = os.path.join(out, "index.html")
+    html_path = os.path.join(_HERE, "..", "..", "index.html")
     if os.path.exists(html_path):
         import re
         with open(html_path, "r", encoding="utf-8") as f:
@@ -133,4 +133,16 @@ def generate(results_path=None, out=None):
     T.append("\\hline 조건 & SA(\\%) & ER(\\%) & 평균$|\\Delta E|$ \\\\ \\hline")
     for c in COND:
         T.append("%s & %s & %s & %.3f \\\\" % (CLABEL[c].replace("_", "\\_"), pct(s_[c]["SA"]),
-                                               pct(s_[c]["E
+                                               pct(s_[c]["ER"]), s_[c]["mean_dE"] or 0))
+    T.append("\\hline\\end{tabular}")
+    with open(os.path.join(out, "results_tables.tex"), "w", encoding="utf-8") as f:
+        f.write("\n".join(T) + "\n")
+
+    print("n=%d → %s 에 figures/ · summary.json · results_macros.tex · results_tables.tex 생성" % (len(res), out))
+    print("  SA: A %s%% | B_off %s%% | B_on %s%%  (McNemar A-Boff p=%s)" %
+          (pct(s_["A"]["SA"]), pct(s_["B_off"]["SA"]), pct(s_["B_on"]["SA"]), pfmt(mc_ab["p"])))
+    return summ
+
+
+if __name__ == "__main__":
+    generate()

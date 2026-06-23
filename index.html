@@ -148,6 +148,10 @@ window.SUMMARY = {"n": 1277, "generated": "2026-06-23 13:00", "conditions": {"A"
       border: 1px solid var(--card-border); margin: 10px 0;
     }
     .code-comment { color: #8b949e; }
+    table.mkt { width:100%; border-collapse:collapse; margin:14px 0 6px; font-size:14px; }
+    table.mkt th, table.mkt td { padding:9px 12px; text-align:left; border-bottom:1px solid var(--card-border); }
+    table.mkt th { color:var(--accent-glow); font-weight:700; font-size:12px; text-transform:uppercase; }
+    table.mkt td:nth-child(2), table.mkt td:nth-child(3) { color:#fff; font-weight:600; }
   </style>
 </head>
 <body>
@@ -317,8 +321,46 @@ window.SUMMARY = {"n": 1277, "generated": "2026-06-23 13:00", "conditions": {"A"
       </ul>
     </div>
 
+    <!-- 4. Dataset & Market Model -->
+    <h2 data-i18n="sec_data_title">4. 데이터셋 &amp; 시장 모형 (Dataset &amp; Market Model)</h2>
+    <div class="grid-2" style="margin-bottom: 20px;">
+      <div class="card">
+        <h3 style="margin-bottom: 6px; font-size: 16px; color: var(--accent-glow);" data-i18n="dm_gen_t">🗣️ 자연어 생성 모델별 사례 수</h3>
+        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;" data-i18n="dm_gen_d">스키마를 지저분한 한국어로 바꾼 외부 LLM별 사례 수 (총 1,277건).</p>
+        <div class="chart-box" style="height: 240px;"><canvas id="cGen"></canvas></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom: 6px; font-size: 16px; color: var(--accent-glow);" data-i18n="dm_diff_t">⚖️ 난이도 분포 (목표 수 × 버킷)</h3>
+        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;" data-i18n="dm_diff_d">가능/경계/불가를 균등하게 표집 (427 / 426 / 424).</p>
+        <div class="chart-box" style="height: 240px;"><canvas id="cDiff"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 20px;">
+      <h3 style="margin-bottom: 6px; font-size: 16px; color: var(--accent-glow);" data-i18n="dm_mkt_t">📊 시장 입력 파라미터 (연환산)</h3>
+      <p style="font-size: 13px; color: var(--text-muted);" data-i18n="dm_mkt_d">기대수익 μ는 공표 자본시장 가정(CMA)을 인용하고, 변동성·상관 Σ는 실데이터로 추정했습니다.</p>
+      <table class="mkt">
+        <thead><tr><th data-i18n="dm_th_asset">자산 / Asset</th><th>μ</th><th>σ</th><th data-i18n="dm_th_note">비고 / Note</th></tr></thead>
+        <tbody>
+          <tr><td>예금 / Deposit</td><td>3.0%</td><td>0%</td><td data-i18n="dm_note_dep">무위험 근사</td></tr>
+          <tr><td>국고채 / Govt. Bond</td><td>3.2%</td><td>8.1%</td><td>KOSEF 10Y-KTB ETF</td></tr>
+          <tr><td>주식 / Stock</td><td>7.5%</td><td>24.0%</td><td>KOSPI Index</td></tr>
+          <tr><td>청년계좌 / Youth Acct.</td><td>6.0%</td><td>0%</td><td data-i18n="dm_note_youth">60개월 잠금 · 정부기여+비과세</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size: 12px; color: var(--text-muted); margin-top: 8px;" data-i18n="dm_src">국고채–주식 상관 0.11. &nbsp;출처: <b>FinanceDataReader</b> — KOSPI 지수(<code>KS11</code>) · KOSEF 국고채10년 ETF(<code>148070</code>)의 최근 10년(125개월) 월수익률에 <b>Ledoit–Wolf 수축</b>(강도 0.109)을 적용. 예금·청년계좌는 무위험 근사(σ=0).</p>
+    </div>
+
+    <div class="card" style="margin-bottom: 20px;">
+      <h3 style="margin-bottom: 10px; font-size: 16px; color: var(--accent-glow);" data-i18n="dm_youth_t">🏦 청년 정책상품 &amp; 표집 범위</h3>
+      <ul style="color: var(--text-main); font-size: 14px; padding-left: 20px; line-height: 1.8;">
+        <li style="margin-bottom: 6px;"><b data-i18n="dm_youth_h">청년 정책상품: </b><span data-i18n="dm_youth_d">청년미래적금·청년주택드림 청약통장·청년도약계좌의 만기·월 납입한도·정부기여금(매칭)·비과세·중도해지 환수를 금융위원회·국토교통부 보도자료와 서민금융진흥원·취급은행의 2026년 고시 기준으로 모델링. 납입 스케줄에 따른 만기 수령액과 만기 전 잠금까지 반영.</span></li>
+        <li><b data-i18n="dm_samp_h">표집 범위: </b><span data-i18n="dm_samp_d">소득·생활비·금융자산의 표집 범위는 통계청 가계금융복지조사·청년 삶 실태조사와 시중은행 보통사람 보고서 등 공개 통계를 근거로 현실적 구간에서 설정.</span></li>
+      </ul>
+    </div>
+
     <!-- 4. Results KPIs -->
-    <h2 data-i18n="sec4_title">4. 핵심 결과 (Results)</h2>
+    <h2 data-i18n="sec4_title">5. 핵심 결과 (Results)</h2>
     <div class="kpi-container" id="kpis"></div>
 
     <div class="grid-2">
@@ -372,7 +414,7 @@ window.SUMMARY = {"n": 1277, "generated": "2026-06-23 13:00", "conditions": {"A"
     </div>
 
     <!-- 5. Deep Analysis & Conclusion -->
-    <h2 data-i18n="sec6_title">5. 심층 분석 및 결론 (Analysis &amp; Conclusion)</h2>
+    <h2 data-i18n="sec6_title">6. 심층 분석 및 결론 (Analysis &amp; Conclusion)</h2>
     <div class="card" style="margin-bottom: 20px;">
       <h3 style="color: var(--accent-glow); margin-bottom: 12px; font-size: 16px;" data-i18n="res_ana_title">🔍 실험 결과 심층 분석</h3>
       <ul style="color: var(--text-main); font-size: 14px; padding-left: 20px; line-height: 1.8; margin-bottom: 24px;">
@@ -386,7 +428,7 @@ window.SUMMARY = {"n": 1277, "generated": "2026-06-23 13:00", "conditions": {"A"
     </div>
 
     <!-- 6. Reproduction -->
-    <h2 data-i18n="sec_run_title">6. 재현 방법 (Reproduction)</h2>
+    <h2 data-i18n="sec_run_title">7. 재현 방법 (Reproduction)</h2>
     <div class="card">
       <p style="font-size: 15px; color: var(--text-main); margin: 0;" data-i18n="run_note">전체 설치 · 실행 · 재현 절차는 저장소의 <b>README.md</b>를 참고하세요.</p>
     </div>
@@ -439,7 +481,7 @@ window.SUMMARY = {"n": 1277, "generated": "2026-06-23 13:00", "conditions": {"A"
         rsn1_d: "청년도약계좌와 같은 정책 상품은 '납입 한도', '만기 잠금', '비과세' 등 복잡한 비선형 제약이 얽혀 있어 LLM이 산술적으로 추론하기 불가능합니다. 오직 최적화 알고리즘(DP)만이 과낙관을 배제한 절대적 진실(Ground Truth)을 도출할 수 있습니다.",
         rsn2_h: "자가수정(Self-correction)의 존재 이유: ",
         rsn2_d: "LLM이 코드를 짜지 않고 JSON 스키마 빈칸만 채우더라도, 단위 오류나 누락이 필연적으로 발생합니다. 실행 후 런타임 에러로 종료되는 대신, 룰 기반 검증기가 무엇이 틀렸는지 즉각 피드백하여 LLM이 스스로 스키마를 고치게 함으로써 Execution Rate를 비약적으로 상승시킵니다.",
-        sec4_title: "4. 핵심 결과 (Results)",
+        sec4_title: "5. 핵심 결과 (Results)",
         chart1_t: "조건별 정확도(SA) 및 실행률(ER)",
         chart2_t: "목표 수(복잡도)에 따른 SA 변화",
         chart3_t: "실현 가능성(Bucket)별 SA",
@@ -452,9 +494,26 @@ window.SUMMARY = {"n": 1277, "generated": "2026-06-23 13:00", "conditions": {"A"
         stat_ci_d: "SA 차이의 부트스트랩 신뢰구간, 0을 포함하지 않음",
         stat_mae_d: "E_ratio 평균 절대오차가 절반 수준으로 감소",
         stat_rec_d: "B_off 실행 실패 448건 중 302건을 복구 → ER 상승",
-        sec_run_title: "6. 재현 방법 (Reproduction)",
+        sec_run_title: "7. 재현 방법 (Reproduction)",
         run_note: "전체 설치 · 실행 · 재현 절차는 저장소의 <b>README.md</b>를 참고하세요.",
-        sec6_title: "5. 심층 분석 및 결론 (Analysis & Conclusion)",
+        sec_data_title: "4. 데이터셋 & 시장 모형 (Dataset & Market Model)",
+        dm_gen_t: "🗣️ 자연어 생성 모델별 사례 수",
+        dm_gen_d: "스키마를 지저분한 한국어로 바꾼 외부 LLM별 사례 수 (총 1,277건).",
+        dm_diff_t: "⚖️ 난이도 분포 (목표 수 × 버킷)",
+        dm_diff_d: "가능/경계/불가를 균등하게 표집 (427 / 426 / 424).",
+        dm_mkt_t: "📊 시장 입력 파라미터 (연환산)",
+        dm_mkt_d: "기대수익 μ는 공표 자본시장 가정(CMA)을 인용하고, 변동성·상관 Σ는 실데이터로 추정했습니다.",
+        dm_th_asset: "자산 / Asset",
+        dm_th_note: "비고 / Note",
+        dm_note_dep: "무위험 근사",
+        dm_note_youth: "60개월 잠금 · 정부기여+비과세",
+        dm_src: "국고채–주식 상관 0.11. &nbsp;출처: <b>FinanceDataReader</b> — KOSPI 지수(<code>KS11</code>) · KOSEF 국고채10년 ETF(<code>148070</code>)의 최근 10년(125개월) 월수익률에 <b>Ledoit–Wolf 수축</b>(강도 0.109)을 적용. 예금·청년계좌는 무위험 근사(σ=0).",
+        dm_youth_t: "🏦 청년 정책상품 & 표집 범위",
+        dm_youth_h: "청년 정책상품: ",
+        dm_youth_d: "청년미래적금·청년주택드림 청약통장·청년도약계좌의 만기·월 납입한도·정부기여금(매칭)·비과세·중도해지 환수를 금융위원회·국토교통부 보도자료와 서민금융진흥원·취급은행의 2026년 고시 기준으로 모델링. 납입 스케줄에 따른 만기 수령액과 만기 전 잠금까지 반영.",
+        dm_samp_h: "표집 범위: ",
+        dm_samp_d: "소득·생활비·금융자산의 표집 범위는 통계청 가계금융복지조사·청년 삶 실태조사와 시중은행 보통사람 보고서 등 공개 통계를 근거로 현실적 구간에서 설정.",
+        sec6_title: "6. 심층 분석 및 결론 (Analysis & Conclusion)",
         res_ana_title: "🔍 실험 결과 심층 분석",
         r1_h: "순수 LLM의 한계 (A): ",
         r1_d: "계산을 직접 수행하는 LLM(A)은 항상 오차범위(τ)를 아슬아슬하게 벗어나며 일치율(SA)이 낮습니다. 특히 목표의 수가 2개 이상이 되는 순간 복합 계산의 한계로 인해 정확도가 사실상 0%로 붕괴합니다.",
@@ -511,7 +570,7 @@ window.SUMMARY = {"n": 1277, "generated": "2026-06-23 13:00", "conditions": {"A"
         rsn1_d: "Youth policy products involve highly complex non-linear constraints like contribution limits, maturity locks, and tax exemptions that LLMs mathematically fail to infer. Only an optimization algorithm (DP) can extract absolute ground truth without over-optimism.",
         rsn2_h: "Why Self-correction? ",
         rsn2_d: "Even if LLMs only fill JSON schemas without writing code, unit errors or omissions are inevitable. Instead of crashing at runtime, a rule-based validator immediately feeds the error back, forcing the LLM to correct its own schema, massively boosting the Execution Rate.",
-        sec4_title: "4. Key Results (KPIs)",
+        sec4_title: "5. Key Results (KPIs)",
         chart1_t: "Accuracy (SA) & Exec Rate (ER) by Condition",
         chart2_t: "SA Drop by Number of Goals (Complexity)",
         chart3_t: "SA by Feasibility Bucket",
@@ -524,9 +583,26 @@ window.SUMMARY = {"n": 1277, "generated": "2026-06-23 13:00", "conditions": {"A"
         stat_ci_d: "Bootstrap CI of the SA difference, excludes zero",
         stat_mae_d: "Mean absolute error of E_ratio roughly halved",
         stat_rec_d: "Recovered 302 of 448 B_off execution failures → higher ER",
-        sec_run_title: "6. Reproduction",
+        sec_run_title: "7. Reproduction",
         run_note: "See the repository's <b>README.md</b> for the full setup, run, and reproduction steps.",
-        sec6_title: "5. Deep Analysis & Conclusion",
+        sec_data_title: "4. Dataset & Market Model",
+        dm_gen_t: "🗣️ Cases per NL Generator Model",
+        dm_gen_d: "Cases per external LLM that paraphrased schemas into messy Korean (1,277 total).",
+        dm_diff_t: "⚖️ Difficulty Distribution (Goals × Bucket)",
+        dm_diff_d: "Feasible/Borderline/Infeasible sampled evenly (427 / 426 / 424).",
+        dm_mkt_t: "📊 Market Input Parameters (annualized)",
+        dm_mkt_d: "Expected returns μ cite published Capital Market Assumptions (CMA); volatility/correlation Σ are estimated from real data.",
+        dm_th_asset: "Asset",
+        dm_th_note: "Note",
+        dm_note_dep: "risk-free approx.",
+        dm_note_youth: "60-mo lock · gov. match + tax-free",
+        dm_src: "Bond–stock correlation 0.11. &nbsp;Source: <b>FinanceDataReader</b> — 125 months of monthly returns for the KOSPI index (<code>KS11</code>) and KOSEF 10Y-KTB ETF (<code>148070</code>), with <b>Ledoit–Wolf shrinkage</b> (intensity 0.109). Deposit/youth account approximated as risk-free (σ=0).",
+        dm_youth_t: "🏦 Youth Policy Products & Sampling Ranges",
+        dm_youth_h: "Youth policy products: ",
+        dm_youth_d: "Maturity, monthly contribution caps, government matching, tax exemption, and early-withdrawal clawback of the Youth Future Savings / Youth Housing-Dream account / Youth Leap Account are modeled per 2026 notices from the FSC, MOLIT, KIFA and handling banks — including maturity payout along the contribution schedule and the pre-maturity lock.",
+        dm_samp_h: "Sampling ranges: ",
+        dm_samp_d: "Income, living costs, and financial assets are sampled within realistic ranges based on public statistics (Statistics Korea surveys and commercial-bank reports).",
+        sec6_title: "6. Deep Analysis & Conclusion",
         res_ana_title: "🔍 Deep Dive into the Results",
         r1_h: "Limits of Pure LLM (A): ",
         r1_d: "Pure LLMs constantly miss exact values by a margin, leading to low Solving Accuracy. As the number of goals reaches 2 or more, their calculation capability collapses to near 0%.",
@@ -554,6 +630,7 @@ window.SUMMARY = {"n": 1277, "generated": "2026-06-23 13:00", "conditions": {"A"
       renderKPIs();
       renderStats();
       renderCharts();
+      renderDataCharts();
     }
 
     Chart.defaults.color = '#8b949e';
@@ -597,6 +674,38 @@ window.SUMMARY = {"n": 1277, "generated": "2026-06-23 13:00", "conditions": {"A"
       setT('stat-mcnemar', pStr);
       if (ci) setT('stat-ci', "+" + pc(ci.point) + "%  [" + pc(ci.lo) + ", " + pc(ci.hi) + "]");
       setT('stat-mae', S.conditions.A.mean_dE.toFixed(3) + " → " + S.conditions.B_off.mean_dE.toFixed(3));
+    }
+
+    function renderDataCharts() {
+      const ko = currentLang === 'ko';
+      // 생성 모델별 (도넛)
+      createOrUpdateChart('cGen', {
+        type: 'doughnut',
+        data: {
+          labels: ['Gemini Flash-Lite 3.1', 'GPT-5.4', 'Claude Haiku 4.5'],
+          datasets: [{ data: [819, 450, 8], backgroundColor: ['#38bdf8', '#0284c7', '#1e40af'], borderColor: '#0d1117', borderWidth: 2 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } } }
+      });
+      // 난이도 분포 (목표 수 × 버킷, 누적 막대)
+      const lab = ko ? ['목표 1개','목표 2개','목표 3개'] : ['1 goal','2 goals','3 goals'];
+      const fe = ko ? '가능' : 'Feasible', bo = ko ? '경계' : 'Borderline', inf = ko ? '불가' : 'Infeasible';
+      createOrUpdateChart('cDiff', {
+        type: 'bar',
+        data: {
+          labels: lab,
+          datasets: [
+            { label: fe,  data: [162,140,125], backgroundColor: '#3fb950' },
+            { label: bo,  data: [160,143,123], backgroundColor: '#d29922' },
+            { label: inf, data: [159,141,124], backgroundColor: '#f85149' }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } },
+          scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, grid: { borderDash: [2,4] } } }
+        }
+      });
     }
 
     function createOrUpdateChart(id, config) {

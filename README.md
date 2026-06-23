@@ -64,4 +64,28 @@ PYTHONPATH=code python3 -m core.calibrate
 ```
 
 #### Step 3.2: Dataset Generation (Schema Sampling & DP Solving)
-This step samples realistic financial profiles, computes the Ground Truth (E_ratio, P_ful
+This step samples realistic financial profiles, computes the Ground Truth (E_ratio, P_full) via the DP solver, and balances the feasibility buckets.
+```bash
+PYTHONPATH=code python3 -m dataset.make --per-bucket 3
+```
+
+#### Step 3.3: Natural Language (NL) Synthesis
+Convert the generated schemas into messy natural language prompts for the experimental LLM.
+```bash
+# Emits NL prompts that haven't been generated yet
+PYTHONPATH=code python3 -m dataset.batches
+# -> Feed `code/data/render/batch_*.txt` to your LLM (e.g., Gemini, Claude, or local Gemma)
+# -> Save the responses as `code/data/nl_in/<model_name>.jsonl`
+#    (the committed nl_in/ files let you skip this manual step and reproduce our dataset)
+
+# Ingest the generated NL back into the dataset
+PYTHONPATH=code python3 -m dataset.ingest
+```
+
+#### Step 3.4: Experiment Execution (A vs B)
+Run the experiment to evaluate Path A (Pure LLM) and Path B (LLM Schema + DP). The system utilizes self-correction loops for invalid schemas in Path B.
+```bash
+# Replace 'gemma4:12b' with your configured local/remote model
+PYTHONPATH=code python3 -m experiment.run --model gemma4:12b
+```
+*(Note: You can use `PYTHONPATH=code python3 -m experiment.run --mock` to test the pipeline flow without an actual LLM.)*
