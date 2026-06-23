@@ -238,15 +238,35 @@ Claude Haiku 4.5 & 8 \\ \midrule
 \FloatBarrier
 
 \subsection{시장 모형과 정책상품 데이터}
-DP가 사용하는 시장 모형과 청년 정책상품 수치를 어디서, 무엇을 근거로 책정했는지 정리한다.
+거래 자산은 예금$\cdot$국고채$\cdot$주식 3종이며(청년계좌는 잠금 자산으로 별도 처리), DP는 이들의 연환산
+기대수익 $\mu$와 공분산 $\Sigma$를 입력으로 받는다. 각 값을 어디서, 어떻게 책정했는지 정리한다(표~\ref{tab:market}).
 
-\textbf{시장 입력(기대수익 $\mu$).} 자산은 예금$\cdot$국고채$\cdot$주식 3종이다. 기대수익은 과거 평균을
-그대로 쓰지 않고 공표된 자본시장 가정(CMA)을 인용해 보수적으로 두었다. 이는 Chopra \& Ziemba(1993)가
-기대수익의 추정오차가 분산$\cdot$공분산 오차보다 포트폴리오 결과에 훨씬 치명적임을 보였기 때문이다.
+\textbf{기대수익 $\mu$(공표값 인용).} 과거 평균은 추정오차가 커 그대로 쓰지 않고(Chopra \& Ziemba 1993:
+$\mu$ 추정오차가 $\Sigma$ 오차보다 결과를 지배), 공표 자본시장 가정(CMA)에서 인용한 보수적 연환산
+상수를 썼다. 예금 3.0\%(한국은행 기준금리$\cdot$시중 1년 정기예금 수준), 국고채 3.2\%(국고채 10년
+만기수익률, 기획재정부$\cdot$KOFIA), 주식 7.5\%(장기 기대수익, 예: J.P.\,Morgan 2026 LTCMA 신흥국
+주식 $\approx$7.7\%), 청년계좌 6.0\%(정부기여금$+$비과세를 반영한 실효수익).
 
-\textbf{시장 입력(공분산 $\Sigma$).} 공분산은 KOSPI 지수와 국고채 ETF의 최근 약 10년 월수익률에
-Ledoit--Wolf 수축 추정을 적용해 구하였다. 표본 공분산은 표본이 짧을수록 불안정하므로, 수축으로
-조건수를 안정화하였다.
+\textbf{공분산 $\Sigma$(실데이터 추정).} 위험자산(국고채$\cdot$주식)의 공분산은 \textbf{실제 시장 데이터}로
+추정하였다. \texttt{FinanceDataReader}로 KOSPI 지수(티커 \texttt{KS11})와 KOSEF 국고채10년 ETF(티커
+\texttt{148070})의 최근 10년치 월말 종가를 받아(분석 시점 기준 125개월) 월수익률을 계산하고, scikit-learn의
+\texttt{LedoitWolf} 수축 추정(수축강도 0.109)을 적용한 뒤 연환산하였다. 결과는 연 변동성 국고채 8.1\%$\cdot$
+주식 24.0\%, 두 자산 상관 0.11이며, 예금$\cdot$청년계좌는 무위험으로 근사하였다($\sigma{=}0$). 표본
+공분산은 관측이 짧으면 불안정하므로 수축으로 조건수를 안정화하였다.
+
+\begin{table}[H]\centering\small
+\caption{DP에 입력한 시장 파라미터(연환산). $\mu$는 공표 CMA 인용값, $\sigma\cdot$상관은
+KOSPI(\texttt{KS11})$\cdot$국고채10년 ETF(\texttt{148070}) 월수익률 125개월에 Ledoit--Wolf 수축을 적용한 값.}\label{tab:market}
+\begin{tabular}{lccl}\toprule
+자산 & 기대수익 $\mu$ & 변동성 $\sigma$ & 비고 \\ \midrule
+예금 & 3.0\% & 0\% & 무위험 근사 \\
+국고채 & 3.2\% & 8.1\% & KOSEF 국고채10년 ETF \\
+주식 & 7.5\% & 24.0\% & KOSPI 지수 \\
+청년계좌 & 6.0\% & 0\% & 60개월 잠금, 정부기여$+$비과세 \\ \bottomrule
+\end{tabular}
+\\[2pt]
+\footnotesize 국고채--주식 상관 $0.11$. 데이터 출처 FinanceDataReader, 추정 \texttt{core/calibrate.py}.
+\end{table}
 
 \textbf{청년 정책상품.} 청년미래적금$\cdot$청년주택드림 청약통장$\cdot$청년도약계좌의 만기$\cdot$월
 납입한도$\cdot$정부기여금(매칭)$\cdot$비과세 조건은 금융위원회$\cdot$국토교통부 보도자료와 서민금융진흥원$\cdot$
@@ -381,12 +401,12 @@ Models.'' \textit{NeurIPS 2023}; arXiv:2305.19234.
 \item O.~Ledoit, M.~Wolf. ``A Well-Conditioned Estimator for Large-Dimensional Covariance Matrices.''
 \textit{Journal of Multivariate Analysis}, 88(2):365--411, 2004.
 \item V.~K.~Chopra, W.~T.~Ziemba. ``The Effect of Errors in Means, Variances, and Covariances on
-Optimal Portfolio Choice.'' \textit{Journal of Portfolio Management}, 19(2):6--11, 1993.
+Optimal Portfolio Choice.'' \textit{Journal of Portfolio Management}, 19(2:6--11, 1993.
 \item 금융위원회$\cdot$국토교통부 보도자료, 서민금융진흥원 및 취급은행 2026년 상품 고시(청년미래적금$\cdot$
 청년주택드림 청약통장$\cdot$청년도약계좌).
 \item 통계청 가계금융복지조사$\cdot$청년 삶 실태조사; 신한은행 보통사람 금융생활 보고서. (표집 범위 근거)
 \item 구현: Python, NumPy, Matplotlib, scikit-learn(\texttt{LedoitWolf}), FinanceDataReader; 시장
-데이터 KOSPI 지수(\texttt{\^{}KS11})$\cdot$국고채 ETF 월수익률; 로컬 LLM 서빙 Ollama(Gemma 4-12B, 4-bit).
+데이터 KOSPI 지수(\texttt{KS11})$\cdot$KOSEF 국고채10년 ETF(\texttt{148070}) 월수익률 125개월; 로컬 LLM 서빙 Ollama(Gemma 4-12B, 4-bit).
 \end{enumerate}
 
 \section*{AI 도구 사용 명시}
@@ -394,7 +414,6 @@ Optimal Portfolio Choice.'' \textit{Journal of Portfolio Management}, 19(2):6--1
 데이터셋의 자연어 패러프레이즈 생성에 사용하였다. \textbf{검증·수정 방법}: 모든 코드는 테스트 주도
 개발로 작성하여 단위테스트(95개)로 동작을 검증하였고, DP 솔버는 폐형식해·몬테카를로·민감도로 교차
 검증하였다. \textbf{평가의 무결성}: 정답(gold)은 LLM이 아니라 결정론 코드로 계산하고 채점도 결정론적
-규칙으로 수행하여(LLM-judge 미사용), NL 생성 모델과 피실험 모델을 분리해 누수를 누수를 차단하였다. 저자는
+규칙으로 수행하여(LLM-judge 미사용), NL 생성 모델과 피실험 모델을 분리해 누수를 차단하였다. 저자는
 제출 자료의 모든 구성요소를 이해·검증하였으며 AI가 생성한 산출물을 무비판적으로 제출하지 않았다.
 \end{document}
-                                                                                                                                     
