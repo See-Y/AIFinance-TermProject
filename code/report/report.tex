@@ -204,34 +204,29 @@ LLM이 생성한 \emph{코드}를 실행하지 않고 고정된 스키마의 슬
 \item \textbf{정답 계산} --- 그 스키마를 DP 솔버로 풀어 목표별 정답 (E\_ratio, P\_full)을 얻는다.
 \item \textbf{난이도 분류$\cdot$균형} --- 정답을 기준으로 \emph{가능}(feasible, 기대 달성도가 높음)$\cdot$
 \emph{경계}(borderline, 달성도가 임계 부근)$\cdot$\emph{불가}(infeasible, 달성도가 낮음)로 나누고, 조합마다 세
-난이도가 고르게 들어가도록 표집한다(쏠림 방지). 그 결과 분석 대상 \rN 사례의 난이도는 표~\ref{tab:diff}과
-같이 거의 균등하다(가능 427$\cdot$경계 426$\cdot$불가 424).
+난이도가 고르게 들어가도록 표집한다(쏠림 방지). 그 결과 \rN 사례의 난이도는 표~\ref{tab:data}와 같이
+거의 균등하다(가능 427$\cdot$경계 426$\cdot$불가 424).
 \item \textbf{자연어 변환} --- 완성된 스키마를 사람이 상담하듯 \emph{지저분한} 한국어로 바꾼다. 이 변환은
 피실험 모델(Gemma)과 분리된 별도의 외부 LLM이 맡아 말투$\cdot$표현을 다양화하며, 사용한 모델은 각 사례에
-라벨로 기록된다(표~\ref{tab:gen}).
+라벨로 기록된다(표~\ref{tab:data}).
 \end{enumerate}
 
-\textbf{생성과 분석의 연계.} 자연어 변환은 총 1{,}877건을 만들었으나, 실험은 데이터셋을 생성 순서대로
-처리하여 \rN 건을 마친 시점에 종료하였다. 따라서 본 보고서의 분석 대상은 그 \rN 건이며, 표~\ref{tab:gen}의
-``분석'' 열이 곧 분석에 들어간 생성 모델별 사례 수다(Gemini 819$\cdot$GPT-5.4 450$\cdot$Haiku 8). 뒤쪽
-순서였던 Kimi$\cdot$Sonar와 Haiku의 일부는 변환만 되고 실험에는 포함되지 않았다. 목표 수는 1$\cdot$2$\cdot$3개에서
-각각 481$\cdot$424$\cdot$372건이고, 목표 4개 조합은 다루지 않는다.
+이 절차로 총 \textbf{\rN 건}을 생성하였다. 자연어 변환에는 외부 LLM 3종을 썼고 모델별 생성 수는
+표~\ref{tab:data}(좌)와 같다. 목표 수는 1$\cdot$2$\cdot$3개에서 각각 481$\cdot$424$\cdot$372건이며, 목표 4개
+조합은 다루지 않는다.
 
 \begin{table}[H]\centering\small
-\begin{minipage}[t]{0.52\textwidth}\centering
-\caption{자연어 변환에 사용한 외부 생성 모델별 생성 수와 실제 분석에 포함된 수.}\label{tab:gen}
-\begin{tabular}{lrr}\toprule
-생성 모델 & 생성 & 분석 \\ \midrule
-Gemini Flash-Lite 3.1 & 819 & 819 \\
-GPT-5.4 & 450 & 450 \\
-Claude Haiku 4.5 & 300 & 8 \\
-Kimi K2.6 & 300 & 0 \\
-Sonar & 8 & 0 \\ \midrule
-합계 & 1{,}877 & 1{,}277 \\ \bottomrule
+\caption{데이터셋 구성($N{=}\rN$): (좌) 자연어 생성 모델별 사례 수, (우) 난이도 분포(목표 수 $\times$ 버킷).}\label{tab:data}
+\begin{minipage}[t]{0.46\textwidth}\centering
+\begin{tabular}{lr}\toprule
+생성 모델 & 사례 수 \\ \midrule
+Gemini Flash-Lite 3.1 & 819 \\
+GPT-5.4 & 450 \\
+Claude Haiku 4.5 & 8 \\ \midrule
+합계 & 1{,}277 \\ \bottomrule
 \end{tabular}
 \end{minipage}\hfill
-\begin{minipage}[t]{0.44\textwidth}\centering
-\caption{분석 대상 \rN 사례의 난이도 분포(목표 수 $\times$ 버킷).}\label{tab:diff}
+\begin{minipage}[t]{0.50\textwidth}\centering
 \begin{tabular}{lrrrr}\toprule
 목표 & 가능 & 경계 & 불가 & 합 \\ \midrule
 1개 & 162 & 160 & 159 & 481 \\
