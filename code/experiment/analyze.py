@@ -1,6 +1,9 @@
 # -*- coding: utf-8 -*-
 """집계·통계: 조건별 SA/ER, factor/bucket별, McNemar(쌍대 SA), 부트스트랩 CI(SA 차이)."""
 import math
+import os
+
+_DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
 
 
 def summary(results, conditions=("A", "B_off", "B_on")):
@@ -60,7 +63,7 @@ def bootstrap_ci_sa_diff(results, cond_a, cond_b, n_boot=2000, seed=0):
 if __name__ == "__main__":
     import argparse, json
     ap = argparse.ArgumentParser(description="results.jsonl → 조건/복잡도별 SA·ER·McNemar·CI")
-    ap.add_argument("--results", default="data/results.jsonl")
+    ap.add_argument("--results", default=os.path.join(_DATA, "results.jsonl"))
     a = ap.parse_args()
     res = [json.loads(l) for l in open(a.results, encoding="utf-8") if l.strip()]
     print("== 조건별 ==")
@@ -74,5 +77,4 @@ if __name__ == "__main__":
         for k, v in by_group(res, fac).items():
             print(" ", k, {c: (d.get("SA") if isinstance(d, dict) else d) for c, d in v.items()})
     print("McNemar A vs B_off:", mcnemar(res, "A", "B_off"))
-    print("McNemar B_off vs B_on:", mcnemar(res, "B_off", "B_on"))
-    print("부트스트랩 CI SA(B_off−A):", bootstrap_ci_sa_diff(res, "A", "B_off"))
+    print("McNemar B_off vs B_on:", mcnemar(res, 
