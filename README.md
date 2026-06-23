@@ -6,7 +6,7 @@ The core experiment compares the Solving Accuracy (SA) and Execution Rate (ER) o
 - **Path A**: Pure LLM direct estimation (Baseline)
 - **Path B**: LLM Autoformulation + Deterministic DP Solver + Self-correction loop (Proposed)
 
-> For full architectural details, methodology, and design rationale, please refer to the comprehensive **`docs/EXPERIMENT_PLAN.md`** and the standalone web report **`index.html`**.
+> For full architectural details, methodology, and design rationale, please refer to the formal report **`report.pdf`** and the standalone interactive web report **`index.html`**.
 
 ---
 
@@ -19,7 +19,6 @@ Following the recent clean-up, the root directory is kept minimal to highlight t
 - **`code/`**: The main Python source code (`core`, `solver`, `dataset`, `experiment`). All pipeline artifacts are written under **`code/data/`** (inputs, generated schemas, LLM outputs, and results).
 - **`scripts/`**: Setup scripts and requirements (`requirements.txt`, `run_tests.sh`).
 - **`tests/`**: Unit tests and `pytest.ini`.
-- **`docs/`**: Documentation, prior arts, and GBWM formulations.
 
 ---
 
@@ -65,4 +64,4 @@ PYTHONPATH=code python3 -m core.calibrate
 ```
 
 #### Step 3.2: Dataset Generation (Schema Sampling & DP Solving)
-This step samples reali
+This step samples realistic financial profiles, computes the Ground Truth (E_ratio, P_ful

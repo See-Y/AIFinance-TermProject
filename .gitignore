@@ -7,4 +7,31 @@ pytest-cache-files-*
 .coverage.*
 *.coverage*
 .venv/
-.ip
+.ipynb_checkpoints/
+_probedir/
+
+# ── Old iterations & scratch (not for publishing; only cause confusion) ──
+legacy/
+notebooks/
+code/reply.txt
+
+# ── Root scratch/smoke data (regenerable) ──
+/data/
+
+# ── Generated dataset intermediates ──
+# dataset.jsonl is rebuilt by `dataset.ingest` from cases.jsonl + nl_in/, and render/
+# batches by `dataset.batches`; both regenerable, so ignored.
+code/data/dataset.jsonl
+code/data/render/
+# COMMITTED for exact reproduction: cases.jsonl, nl_in/, results.jsonl, calibrated_params.json.
+
+# ── LaTeX / build artifacts ──
+*.aux
+*.log
+*.out
+*.toc
+code/report/report.pdf
+code/report/index.html
+
+# ── Docs & notebooks: not published (methodology lives in report.pdf + index.html) ──
+docs/

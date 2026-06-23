@@ -13,7 +13,6 @@ window.SUMMARY = {"n": 1277, "generated": "2026-06-23 13:00", "conditions": {"A"
   </script>
   <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
   <style>
-    /* CSS Variables & Reset */
     :root {
       --bg-color: #0d1117;
       --text-main: #e6edf3;
@@ -34,7 +33,6 @@ window.SUMMARY = {"n": 1277, "generated": "2026-06-23 13:00", "conditions": {"A"
       line-height: 1.6;
       overflow-x: hidden;
     }
-    /* Background Glow Effect */
     .bg-glow {
       position: fixed;
       top: -20%; left: -10%;
@@ -44,10 +42,7 @@ window.SUMMARY = {"n": 1277, "generated": "2026-06-23 13:00", "conditions": {"A"
       z-index: -1;
       pointer-events: none;
     }
-    /* Layout */
     .container { max-width: 1080px; margin: 0 auto; padding: 40px 24px 100px; }
-    
-    /* Header & Navbar */
     header {
       display: flex; justify-content: space-between; align-items: flex-start;
       margin-bottom: 60px;
@@ -59,14 +54,11 @@ window.SUMMARY = {"n": 1277, "generated": "2026-06-23 13:00", "conditions": {"A"
       margin-bottom: 12px;
     }
     .title-area p { color: var(--text-muted); font-size: 16px; }
-    
     .status-pill {
       display: inline-block; padding: 4px 12px; border-radius: 999px;
       background: rgba(56,189,248,0.1); border: 1px solid var(--accent-glow);
       color: var(--accent-glow); font-size: 13px; font-weight: 600; margin-top: 10px;
     }
-    
-    /* Lang Toggle */
     .lang-toggle {
       display: flex; background: rgba(255,255,255,0.05); border: 1px solid var(--card-border);
       border-radius: 8px; overflow: hidden; cursor: pointer;
@@ -79,8 +71,6 @@ window.SUMMARY = {"n": 1277, "generated": "2026-06-23 13:00", "conditions": {"A"
     .lang-toggle button.active {
       background: var(--accent-deep); color: #fff;
     }
-
-    /* Typography */
     h2 {
       font-size: 24px; margin: 60px 0 20px; font-weight: 700;
       display: flex; align-items: center; gap: 10px;
@@ -89,8 +79,6 @@ window.SUMMARY = {"n": 1277, "generated": "2026-06-23 13:00", "conditions": {"A"
       content: ''; display: block; width: 4px; height: 24px;
       background: var(--accent-glow); border-radius: 2px;
     }
-
-    /* Cards (Glassmorphism) */
     .card {
       background: var(--card-bg); border: 1px solid var(--card-border);
       backdrop-filter: blur(12px); border-radius: 16px; padding: 24px;
@@ -98,8 +86,6 @@ window.SUMMARY = {"n": 1277, "generated": "2026-06-23 13:00", "conditions": {"A"
     }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
     @media(max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
-    
-    /* 4-Panel Comic (Motivation) */
     .comic-grid {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 20px;
     }
@@ -122,8 +108,6 @@ window.SUMMARY = {"n": 1277, "generated": "2026-06-23 13:00", "conditions": {"A"
     .comic-icon svg { width: 48px; height: 48px; fill: none; stroke: currentColor; stroke-width: 1.5; }
     .comic-title { font-weight: 700; color: var(--accent-glow); margin-bottom: 8px; font-size: 16px;}
     .comic-desc { font-size: 14px; color: var(--text-muted); }
-
-    /* Flow Diagram / Pipeline Tree */
     .pipeline-container { display: flex; flex-direction: column; align-items: center; padding: 20px 0; font-size: 13px; }
     .pl-box { background: var(--card-bg); border: 1px solid var(--card-border); padding: 12px 16px; border-radius: 8px; text-align: center; position: relative; z-index: 2;}
     .pl-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; font-weight: 600; text-transform: uppercase; }
@@ -135,12 +119,10 @@ window.SUMMARY = {"n": 1277, "generated": "2026-06-23 13:00", "conditions": {"A"
     .pl-branch { display: flex; flex-direction: column; align-items: center; flex: 1; padding-top: 20px; position: relative;}
     .pl-branch::before { content:''; position:absolute; top:0; width: 2px; height: 20px; background: var(--card-border); }
     .pl-path-label { position: absolute; top: -10px; background: var(--bg-color); padding: 0 8px; color: var(--accent-glow); font-weight: 700; font-size: 12px;}
-    
     .pl-input { border-color: var(--text-muted); }
     .pl-a { border-color: var(--text-muted); }
     .pl-b { border-color: var(--accent-deep); }
     .pl-solver { border-color: var(--accent-glow); background: rgba(56,189,248,0.1); width: 100%;}
-    
     .pl-sub-split { width: 2px; height: 20px; background: var(--card-border); }
     .pl-sub-branches { display: flex; gap: 20px; position: relative; }
     .pl-sub-branches::before { content:''; position:absolute; top:0; left: 25%; right: 25%; height: 2px; background: var(--card-border); }
@@ -148,4 +130,536 @@ window.SUMMARY = {"n": 1277, "generated": "2026-06-23 13:00", "conditions": {"A"
     .pl-sub-branch::before { content:''; position:absolute; top:0; width: 2px; height: 20px; background: var(--card-border); }
     .pl-boff { border-color: var(--warning); border-style: dashed; }
     .pl-bon { border-color: var(--success); }
-    .pl-feedback-loop { margin-top: 8px; font-size: 11px; color:
+    .pl-feedback-loop { margin-top: 8px; font-size: 11px; color: var(--success); font-weight: 600; background: rgba(63,185,80,0.1); padding: 4px 8px; border-radius: 4px;}
+    .kpi-container { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 30px; }
+    .kpi-card {
+      flex: 1; min-width: 180px;
+      background: linear-gradient(145deg, rgba(22,27,34,0.8), rgba(13,17,23,0.9));
+      border: 1px solid var(--card-border); border-radius: 16px; padding: 24px;
+      border-left: 4px solid var(--accent-glow);
+    }
+    .kpi-title { font-size: 14px; color: var(--text-muted); margin-bottom: 8px; }
+    .kpi-value { font-size: 32px; font-weight: 800; color: #fff; }
+    .kpi-value span { font-size: 16px; color: var(--text-muted); font-weight: 400; margin-left: 4px; }
+    .chart-box { position: relative; height: 280px; width: 100%; }
+    pre {
+      background: #0d1117; color: #c9d1d9; padding: 16px; border-radius: 8px;
+      overflow-x: auto; font-family: 'Consolas', monospace; font-size: 13px;
+      border: 1px solid var(--card-border); margin: 10px 0;
+    }
+    .code-comment { color: #8b949e; }
+  </style>
+</head>
+<body>
+  <div class="bg-glow"></div>
+  <div class="container">
+
+    <header>
+      <div class="title-area">
+        <h1 data-i18n="title">사회초년생 다목표 GBWM<br>자연어 Autoformulation × DP 솔버</h1>
+        <p><span data-i18n="subtitle">IE412 Term Project</span> | 20201266 <span data-i18n="author_name">장영웅 (Youngwoong Jang)</span></p>
+      </div>
+      <div class="lang-toggle">
+        <button id="btn-ko" class="active" onclick="setLang('ko')">KOR</button>
+        <button id="btn-en" onclick="setLang('en')">ENG</button>
+      </div>
+    </header>
+
+    <!-- 1. Motivation -->
+    <h2 data-i18n="sec1_title">1. 문제 정의 및 해결책 (Motivation)</h2>
+    <div class="comic-grid">
+      <div class="comic-panel">
+        <div class="panel-num">1</div>
+        <div class="comic-icon">
+          <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+        </div>
+        <div class="comic-title" data-i18n="comic1_t">사용자의 모호한 질문</div>
+        <div class="comic-desc" data-i18n="comic1_d">"월 200 버는데 3년 뒤 5천만원 모으고 싶어. 청년도약계좌도 할래." 복잡하고 지저분한 자연어 상담글.</div>
+      </div>
+      <div class="comic-panel">
+        <div class="panel-num">2</div>
+        <div class="comic-icon" style="color: var(--danger)">
+          <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        </div>
+        <div class="comic-title" style="color:var(--danger)" data-i18n="comic2_t">순수 LLM의 한계</div>
+        <div class="comic-desc" data-i18n="comic2_d">LLM이 직접 답변하면 그럴듯해 보이지만 계산이 틀리며(환각), 실현 불가능한 목표에도 무조건 "할 수 있다"고 과낙관함.</div>
+      </div>
+      <div class="comic-panel">
+        <div class="panel-num">3</div>
+        <div class="comic-icon" style="color: var(--success)">
+          <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/></svg>
+        </div>
+        <div class="comic-title" style="color:var(--success)" data-i18n="comic3_t">해결 1: Autoformulation</div>
+        <div class="comic-desc" data-i18n="comic3_d">LLM에게 계산을 맡기지 않고, 자연어를 정형화된 JSON 스키마(재무 프로필, 목표)로 변환하는 데에만 사용함.</div>
+      </div>
+      <div class="comic-panel">
+        <div class="panel-num">4</div>
+        <div class="comic-icon" style="color: var(--accent-glow)">
+          <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/></svg>
+        </div>
+        <div class="comic-title" data-i18n="comic4_t">해결 2: 결정론 DP 솔버</div>
+        <div class="comic-desc" data-i18n="comic4_d">변환된 스키마를 Das-Ostrov 기반 DP 알고리즘에 넣어, 100% 정확한 확률과 도달 가능성을 계산.</div>
+      </div>
+    </div>
+
+    <!-- 2. Pipeline -->
+    <h2 data-i18n="sec2_title">2. 실험 파이프라인 (Methodology)</h2>
+    <div class="card" style="margin-bottom: 20px;">
+      <p style="margin-bottom: 30px; color: var(--text-muted);" data-i18n="sec2_desc">
+        A(순수 LLM 직접 추정), B_off(자가수정 없는 스키마+DP), B_on(자가수정이 포함된 스키마+DP) 세 가지 경로를 비교합니다.
+      </p>
+
+      <div class="pipeline-container">
+        <div class="pl-box pl-input">
+          <div class="pl-label">Input</div>
+          <div class="pl-title" data-i18n="pl_input">비정형 한국어 재무 상담</div>
+        </div>
+
+        <div class="pl-split"></div>
+
+        <div class="pl-branches">
+          <div class="pl-branch">
+            <div class="pl-path-label">Path A</div>
+            <div class="pl-box pl-a">
+              <div class="pl-label">Baseline</div>
+              <div class="pl-title" data-i18n="pl_a">LLM 직접 추정</div>
+              <div class="pl-desc" data-i18n="pl_a_desc">엔진 미사용, 수치 직접 예측</div>
+            </div>
+          </div>
+
+          <div class="pl-branch">
+            <div class="pl-path-label">Path B</div>
+            <div class="pl-box pl-b">
+              <div class="pl-label">Proposed</div>
+              <div class="pl-title" data-i18n="pl_b_llm">LLM JSON 스키마 구조화</div>
+            </div>
+
+            <div class="pl-sub-split"></div>
+
+            <div class="pl-sub-branches">
+              <div class="pl-sub-branch">
+                <div class="pl-path-label">B_off</div>
+                <div class="pl-box pl-boff">
+                  <div class="pl-title" data-i18n="pl_boff">바로 DP 솔버 전달</div>
+                  <div class="pl-desc" data-i18n="pl_boff_desc">오류 시 실행 실패 (ER 하락)</div>
+                </div>
+              </div>
+
+              <div class="pl-sub-branch">
+                <div class="pl-path-label">B_on</div>
+                <div class="pl-box pl-bon">
+                  <div class="pl-title" data-i18n="pl_bon">결정론적 스키마 검증</div>
+                  <div class="pl-feedback-loop" data-i18n="pl_loop">↻ 오류 피드백 (최대 3회)</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 15px; color: var(--text-muted)">↓ (유효 스키마 통과 시)</div>
+            <div class="pl-box pl-solver">
+              <div class="pl-label">Algorithm</div>
+              <div class="pl-title" data-i18n="pl_solver">GBWM 동적계획(DP) 솔버</div>
+              <div class="pl-desc" data-i18n="pl_solver_desc">E_ratio, P_full 100% 정확도 산출</div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Design & Methodology -->
+    <h2 data-i18n="sec3_title">3. 실험 설계 및 방법론 (Design & Methodology)</h2>
+    <div class="card" style="margin-bottom: 20px;">
+
+      <h3 style="color: var(--accent-glow); margin-bottom: 12px; font-size: 16px;" data-i18n="ds_title">🧩 데이터셋 구성 4단계 파이프라인</h3>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;" data-i18n="ds_desc">통계청 데이터 기반으로 청년들의 현실적인 재무 스키마를 표집한 뒤, 모델 누수를 막기 위해 계산과 변환을 철저히 분리했습니다.</p>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 30px;">
+        <div class="pl-box">
+          <div class="pl-label">Step 1</div>
+          <div class="pl-title" style="margin-bottom: 4px;" data-i18n="ds_s1">스키마 무작위 표집</div>
+          <div class="pl-desc" data-i18n="ds_s1_d">한국 청년 통계 범위 내에서 목표 수, 지출, 수입원 등을 현실적으로 추출</div>
+        </div>
+        <div class="pl-box">
+          <div class="pl-label">Step 2</div>
+          <div class="pl-title" style="margin-bottom: 4px;" data-i18n="ds_s2">DP 정답(Gold) 도출</div>
+          <div class="pl-desc" data-i18n="ds_s2_d">솔버를 통해 각 케이스의 목표별 도달 확률(P_full)과 기대 충족률(E_ratio) 계산</div>
+        </div>
+        <div class="pl-box">
+          <div class="pl-label">Step 3</div>
+          <div class="pl-title" style="margin-bottom: 4px;" data-i18n="ds_s3">난이도 버킷팅</div>
+          <div class="pl-desc" data-i18n="ds_s3_d">도달 가능 / 경계 / 불가능 버킷을 1:1:1 비율로 맞추기 위해 거부 표집 진행</div>
+        </div>
+        <div class="pl-box">
+          <div class="pl-label">Step 4</div>
+          <div class="pl-title" style="margin-bottom: 4px;" data-i18n="ds_s4">자연어(NL) 합성</div>
+          <div class="pl-desc" data-i18n="ds_s4_d">별도의 거대 LLM을 사용해 스키마를 지저분한 사람의 언어로 패러프레이징</div>
+        </div>
+      </div>
+
+      <h3 style="color: var(--accent-glow); margin-bottom: 12px; font-size: 16px;" data-i18n="math_title">📐 핵심 평가지표 수식 (Metrics)</h3>
+      <div class="grid-2" style="gap: 16px; margin-bottom: 24px;">
+        <div class="pl-box" style="text-align: left; background: rgba(255,255,255,0.02)">
+          <strong style="color: #fff; font-size: 15px;">SA (Solving Accuracy)</strong>
+          <div style="font-size: 14px; margin: 10px 0; color: #fff;">\[ \mathrm{SA} = \frac{1}{N}\sum_{i=1}^{N}\mathbb{1}\!\Big[\,\max_{g}\big(\,|\hat{E}_{ig}-E^{*}_{ig}|,\; |\hat{P}_{ig}-P^{*}_{ig}|\,\big)\le \tau\,\Big] \]</div>
+          <p style="font-size: 13px; color: var(--text-muted);" data-i18n="term_sa"><b>정답 일치율.</b> 단일 목표가 아닌 '한 케이스 내의 모든 재무 목표(g)'에 대해 정답(DP 도출값)과 오차범위(τ=0.05) 이내로 정확히 일치해야만 1점으로 인정하는 매우 엄격한 정확도 지표입니다.</p>
+        </div>
+        <div class="pl-box" style="text-align: left; background: rgba(255,255,255,0.02)">
+          <strong style="color: #fff; font-size: 15px;">ER (Execution Rate)</strong>
+          <div style="font-size: 14px; margin: 10px 0; color: #fff;">\[ \mathrm{ER} = \frac{1}{N}\sum_{i=1}^{N}\mathbb{1}\big[\text{Valid JSON Schema}_i\big] \]</div>
+          <p style="font-size: 13px; color: var(--text-muted);" data-i18n="term_er"><b>유효 산출률.</b> LLM이 생성한 JSON 스키마가 문법적/논리적 결함 없이 무사히 결정론적 검증을 통과하여 DP 솔버가 실제 실행 가능한 상태가 된 비율입니다.</p>
+        </div>
+      </div>
+
+      <h3 style="color: var(--accent-glow); margin-bottom: 12px; font-size: 16px;" data-i18n="design_title">💡 "왜 이렇게 설계했는가?" (Design Rationale)</h3>
+      <ul style="color: var(--text-main); font-size: 14px; padding-left: 20px; line-height: 1.8;">
+        <li style="margin-bottom: 8px;"><b data-i18n="rsn1_h">결정론적 DP를 붙인 이유:</b> <span data-i18n="rsn1_d">청년도약계좌와 같은 정책 상품은 '납입 한도', '만기 잠금', '비과세' 등 복잡한 비선형 제약이 얽혀 있어 LLM이 산술적으로 추론하기 불가능합니다. 오직 최적화 알고리즘(DP)만이 과낙관을 배제한 절대적 진실(Ground Truth)을 도출할 수 있습니다.</span></li>
+        <li style="margin-bottom: 8px;"><b data-i18n="rsn2_h">자가수정(Self-correction)의 존재 이유:</b> <span data-i18n="rsn2_d">LLM이 코드를 짜지 않고 JSON 스키마 빈칸만 채우더라도, 단위 오류나 누락이 필연적으로 발생합니다. 실행 후 런타임 에러로 종료되는 대신, 룰 기반 검증기가 무엇이 틀렸는지 즉각 피드백하여 LLM이 스스로 스키마를 고치게 함으로써 Execution Rate를 비약적으로 상승시킵니다.</span></li>
+      </ul>
+    </div>
+
+    <!-- 4. Results KPIs -->
+    <h2 data-i18n="sec4_title">4. 핵심 결과 (Results)</h2>
+    <div class="kpi-container" id="kpis"></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="margin-bottom: 16px; font-size: 16px;" data-i18n="chart1_t">조건별 정확도 및 실행률</h3>
+        <div class="chart-box"><canvas id="c1"></canvas></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom: 16px; font-size: 16px;" data-i18n="chart2_t">목표 수(복잡도)에 따른 SA 변화</h3>
+        <div class="chart-box"><canvas id="c2"></canvas></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom: 16px; font-size: 16px;" data-i18n="chart3_t">실현 가능성(Bucket)별 SA</h3>
+        <div class="chart-box"><canvas id="c3"></canvas></div>
+      </div>
+      <div class="card" style="display:flex; flex-direction:column; justify-content:center;">
+        <h3 style="margin-bottom: 16px; font-size: 16px; color: var(--accent-glow);" data-i18n="insight_t">데이터 분석 인사이트</h3>
+        <ul style="color: var(--text-muted); font-size: 15px; padding-left: 20px; line-height: 1.8;">
+          <li data-i18n="in1">LLM+DP 결합 모델(B)이 순수 LLM(A)을 통계적으로 유의미하게 압도합니다.</li>
+          <li data-i18n="in2"><b>자가수정(Self-correction)</b>은 문법적 오류를 복구하여 실행률(ER)을 대폭 향상시킵니다.</li>
+          <li data-i18n="in3">목표 수가 2개를 넘어가는 순간, 순수 LLM은 복합 계산에 실패해 정확도가 급락하지만 B 모델은 견고합니다.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Statistical significance strip -->
+    <div class="card" style="margin-top: 20px;">
+      <h3 style="margin-bottom: 16px; font-size: 16px; color: var(--accent-glow);" data-i18n="stats_t">📈 통계적 유의성 및 추정 오차</h3>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:16px;">
+        <div class="pl-box" style="text-align:left;">
+          <div class="pl-label">McNemar (A vs B)</div>
+          <div class="pl-title" id="stat-mcnemar">–</div>
+          <div class="pl-desc" data-i18n="stat_mcnemar_d">쌍대 비교, 극히 유의</div>
+        </div>
+        <div class="pl-box" style="text-align:left;">
+          <div class="pl-label">Bootstrap 95% CI (B−A)</div>
+          <div class="pl-title" id="stat-ci">–</div>
+          <div class="pl-desc" data-i18n="stat_ci_d">SA 차이, 0 미포함</div>
+        </div>
+        <div class="pl-box" style="text-align:left;">
+          <div class="pl-label">E_ratio MAE (A → B)</div>
+          <div class="pl-title" id="stat-mae">–</div>
+          <div class="pl-desc" data-i18n="stat_mae_d">평균 절대오차 절반으로 감소</div>
+        </div>
+        <div class="pl-box" style="text-align:left;">
+          <div class="pl-label">Self-correction recovery</div>
+          <div class="pl-title">302 / 448 &nbsp;(67.4%)</div>
+          <div class="pl-desc" data-i18n="stat_rec_d">실행 실패를 복구 → ER 상승</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Deep Analysis & Conclusion -->
+    <h2 data-i18n="sec6_title">5. 심층 분석 및 결론 (Analysis &amp; Conclusion)</h2>
+    <div class="card" style="margin-bottom: 20px;">
+      <h3 style="color: var(--accent-glow); margin-bottom: 12px; font-size: 16px;" data-i18n="res_ana_title">🔍 실험 결과 심층 분석</h3>
+      <ul style="color: var(--text-main); font-size: 14px; padding-left: 20px; line-height: 1.8; margin-bottom: 24px;">
+        <li style="margin-bottom: 8px;"><b data-i18n="r1_h">순수 LLM의 한계 (A): </b><span data-i18n="r1_d"></span></li>
+        <li style="margin-bottom: 8px;"><b data-i18n="r2_h">이분적 행태와 자가수정의 위력 (B): </b><span data-i18n="r2_d"></span></li>
+        <li style="margin-bottom: 8px;"><b data-i18n="r3_h">실현 가능성(Bucket) 난이도: </b><span data-i18n="r3_d"></span></li>
+      </ul>
+      <h3 style="color: var(--accent-glow); margin-bottom: 12px; font-size: 16px;" data-i18n="conc_title">🏁 결론 및 향후 과제</h3>
+      <p style="font-size: 14px; color: var(--text-main); margin-bottom: 10px;" data-i18n="conc_desc"></p>
+      <p style="font-size: 13px; color: var(--text-muted);" data-i18n="future_desc"></p>
+    </div>
+
+    <!-- 6. Reproduction -->
+    <h2 data-i18n="sec_run_title">6. 재현 방법 (Reproduction)</h2>
+    <div class="card">
+      <p style="font-size: 15px; color: var(--text-main); margin: 0;" data-i18n="run_note">전체 설치 · 실행 · 재현 절차는 저장소의 <b>README.md</b>를 참고하세요.</p>
+    </div>
+
+  </div>
+
+  <script>
+    const i18n = {
+      ko: {
+        title: "사회초년생 다목표 GBWM<br>자연어 Autoformulation × DP 솔버",
+        subtitle: "IE412 Term Project",
+        author_name: "장영웅 (Youngwoong Jang)",
+        sec1_title: "1. 문제 정의 및 해결책 (Motivation)",
+        comic1_t: "사용자의 모호한 질문",
+        comic1_d: '"월 200 버는데 3년 뒤 5천만원 모으고 싶어. 청년도약계좌도 할래." 복잡하고 지저분한 자연어 상담글.',
+        comic2_t: "순수 LLM의 한계",
+        comic2_d: "LLM이 직접 답변하면 그럴듯해 보이지만 계산이 틀리며(환각), 실현 불가능한 목표에도 무조건 할 수 있다고 과낙관함.",
+        comic3_t: "해결 1: Autoformulation",
+        comic3_d: "LLM에게 계산을 맡기지 않고, 자연어를 정형화된 JSON 스키마(재무 프로필, 목표)로 변환하는 데에만 사용함.",
+        comic4_t: "해결 2: 결정론 DP 솔버",
+        comic4_d: "변환된 스키마를 Das-Ostrov 기반 DP 알고리즘에 넣어, 100% 정확한 확률과 도달 가능성을 계산.",
+        sec2_title: "2. 실험 파이프라인 (Methodology)",
+        sec2_desc: "A(순수 LLM 직접 추정), B_off(자가수정 없는 스키마+DP), B_on(자가수정이 포함된 스키마+DP) 세 가지 경로를 비교합니다.",
+        pl_input: "비정형 한국어 재무 상담",
+        pl_a: "LLM 직접 추정",
+        pl_a_desc: "엔진 미사용, 수치 직접 예측",
+        pl_b_llm: "LLM JSON 스키마 구조화",
+        pl_boff: "바로 DP 솔버 전달",
+        pl_boff_desc: "오류 시 실행 실패 (ER 하락)",
+        pl_bon: "결정론적 스키마 검증",
+        pl_loop: "↻ 오류 피드백 (최대 3회)",
+        pl_solver: "GBWM 동적계획(DP) 솔버",
+        pl_solver_desc: "E_ratio, P_full 100% 정확도 산출",
+        sec3_title: "3. 실험 설계 및 방법론 (Design & Methodology)",
+        ds_title: "🧩 데이터셋 구성 4단계 파이프라인",
+        ds_desc: "통계청 데이터 기반으로 청년들의 현실적인 재무 스키마를 표집한 뒤, 모델 누수를 막기 위해 계산과 변환을 철저히 분리했습니다.",
+        ds_s1: "스키마 무작위 표집",
+        ds_s1_d: "한국 청년 통계 범위 내에서 목표 수, 지출, 수입원 등을 현실적으로 추출",
+        ds_s2: "DP 정답(Gold) 도출",
+        ds_s2_d: "솔버를 통해 각 케이스의 목표별 도달 확률(P_full)과 기대 충족률(E_ratio) 계산",
+        ds_s3: "난이도 버킷팅",
+        ds_s3_d: "도달 가능 / 경계 / 불가능 버킷을 1:1:1 비율로 맞추기 위해 거부 표집 진행",
+        ds_s4: "자연어(NL) 합성",
+        ds_s4_d: "별도의 거대 LLM을 사용해 스키마를 지저분한 사람의 언어로 패러프레이징",
+        math_title: "📐 핵심 평가지표 수식 (Metrics)",
+        term_sa: "<b>정답 일치율.</b> 단일 목표가 아닌 '한 케이스 내의 모든 재무 목표(g)'에 대해 정답(DP 도출값)과 오차범위(τ=0.05) 이내로 정확히 일치해야만 1점으로 인정하는 매우 엄격한 정확도 지표입니다.",
+        term_er: "<b>유효 산출률.</b> LLM이 생성한 JSON 스키마가 문법적/논리적 결함 없이 무사히 결정론적 검증을 통과하여 DP 솔버가 실제 실행 가능한 상태가 된 비율입니다.",
+        design_title: "💡 \"왜 이렇게 설계했는가?\" (Design Rationale)",
+        rsn1_h: "결정론적 DP를 붙인 이유: ",
+        rsn1_d: "청년도약계좌와 같은 정책 상품은 '납입 한도', '만기 잠금', '비과세' 등 복잡한 비선형 제약이 얽혀 있어 LLM이 산술적으로 추론하기 불가능합니다. 오직 최적화 알고리즘(DP)만이 과낙관을 배제한 절대적 진실(Ground Truth)을 도출할 수 있습니다.",
+        rsn2_h: "자가수정(Self-correction)의 존재 이유: ",
+        rsn2_d: "LLM이 코드를 짜지 않고 JSON 스키마 빈칸만 채우더라도, 단위 오류나 누락이 필연적으로 발생합니다. 실행 후 런타임 에러로 종료되는 대신, 룰 기반 검증기가 무엇이 틀렸는지 즉각 피드백하여 LLM이 스스로 스키마를 고치게 함으로써 Execution Rate를 비약적으로 상승시킵니다.",
+        sec4_title: "4. 핵심 결과 (Results)",
+        chart1_t: "조건별 정확도(SA) 및 실행률(ER)",
+        chart2_t: "목표 수(복잡도)에 따른 SA 변화",
+        chart3_t: "실현 가능성(Bucket)별 SA",
+        insight_t: "데이터 분석 인사이트",
+        in1: "LLM+DP 결합 모델(B)이 순수 LLM(A)을 통계적으로 유의미하게 압도합니다.",
+        in2: "<b>자가수정(Self-correction)</b>은 문법적 오류 복구로 실행률(ER)을 대폭 향상시킵니다.",
+        in3: "목표 수가 다수로 늘어나면, 순수 LLM은 복합 계산에 실패해 정확도가 급락하지만 DP 솔버 연계 방식은 견고합니다.",
+        stats_t: "📈 통계적 유의성 및 추정 오차",
+        stat_mcnemar_d: "쌍대(paired) 비교 — p ≪ 0.001로 극히 유의",
+        stat_ci_d: "SA 차이의 부트스트랩 신뢰구간, 0을 포함하지 않음",
+        stat_mae_d: "E_ratio 평균 절대오차가 절반 수준으로 감소",
+        stat_rec_d: "B_off 실행 실패 448건 중 302건을 복구 → ER 상승",
+        sec_run_title: "6. 재현 방법 (Reproduction)",
+        run_note: "전체 설치 · 실행 · 재현 절차는 저장소의 <b>README.md</b>를 참고하세요.",
+        sec6_title: "5. 심층 분석 및 결론 (Analysis & Conclusion)",
+        res_ana_title: "🔍 실험 결과 심층 분석",
+        r1_h: "순수 LLM의 한계 (A): ",
+        r1_d: "계산을 직접 수행하는 LLM(A)은 항상 오차범위(τ)를 아슬아슬하게 벗어나며 일치율(SA)이 낮습니다. 특히 목표의 수가 2개 이상이 되는 순간 복합 계산의 한계로 인해 정확도가 사실상 0%로 붕괴합니다.",
+        r2_h: "이분적 행태와 자가수정의 위력 (B): ",
+        r2_d: "LLM+DP 연계 모델(B)은 '스키마 추출에 성공하면 100% 정답에 근접하고, 실패하면 완전히 빗나가는' 극단적인 이분적 행태를 보입니다. 이때 룰 기반 자가수정(Self-correction)이 문법 오류를 복구해주면서 유효 산출률(ER)을 극적으로 끌어올려 전체 성능(SA) 향상을 견인합니다.",
+        r3_h: "실현 가능성(Bucket) 난이도: ",
+        r3_d: "도달 가능(Feasible) 버킷에서 B 방식은 압도적인 성능을 보이지만, 경계(Borderline)선 상에 있는 문제는 모든 접근법에서 판별 난이도가 가장 높았습니다.",
+        conc_title: "🏁 결론 및 향후 과제",
+        conc_desc: "본 연구는 작은 파라미터의 로컬 LLM에게 직접 숫자를 계산하도록 강요하는 대신, <b>'형식화(Autoformulation)'</b>라는 본연의 언어 이해 작업에만 집중시키고 실제 연산은 최적화 알고리즘(DP)에 위임하는 하이브리드 설계가 한국 청년 재무 상담의 과낙관(Hallucination)을 막는 최적의 해결책임을 정량적으로 입증했습니다.",
+        future_desc: "<b>[향후 과제]</b> 현재의 순차 예약 근사(Sequential) 방식에서 나아가 완전 결합(Joint) DP로의 최적화, 4개 이상의 초다중 목표 복잡도 확장, 그리고 합성 데이터셋이 아닌 실제 사용자 발화 로그를 대상으로 한 일반화 검증이 남은 과제입니다.",
+        diff: "B−A 차이"
+      },
+      en: {
+        title: "Multi-goal GBWM for Youth<br>NL Autoformulation × DP Solver",
+        subtitle: "IE412 Term Project",
+        author_name: "Youngwoong Jang",
+        sec1_title: "1. Motivation & Solution",
+        comic1_t: "Ambiguous User Query",
+        comic1_d: '"I earn 2M won/mo and want to save 50M in 3 years. I also want youth savings." Messy natural language.',
+        comic2_t: "Limits of Pure LLM",
+        comic2_d: "LLM answers look plausible but calculations are flawed (hallucination). They are overly optimistic even for impossible goals.",
+        comic3_t: "Solution 1: Autoformulation",
+        comic3_d: "Instead of doing math, the LLM only translates natural language into structured JSON schemas (financial profile, goals).",
+        comic4_t: "Solution 2: Deterministic DP",
+        comic4_d: "The schema is fed into a Das-Ostrov DP solver to calculate 100% exact probabilities and achievement rates.",
+        sec2_title: "2. Experiment Pipeline",
+        sec2_desc: "We compare three paths: Path A (Pure LLM), Path B_off (LLM Schema + DP), and Path B_on (LLM Schema + DP + Self-correction).",
+        pl_input: "Raw Unstructured NL Query",
+        pl_a: "Direct LLM Output",
+        pl_a_desc: "No engine, predicts exact values directly",
+        pl_b_llm: "JSON Schema Autoformulation",
+        pl_boff: "Direct to DP Solver",
+        pl_boff_desc: "Fails silently on syntax errors (Lower ER)",
+        pl_bon: "Deterministic Schema Validation",
+        pl_loop: "↻ Error Feedback (Max 3x)",
+        pl_solver: "GBWM DP Solver Engine",
+        pl_solver_desc: "Computes 100% accurate E_ratio, P_full",
+        sec3_title: "3. Design Rationale & Methodology",
+        ds_title: "🧩 4-Step Dataset Generation Pipeline",
+        ds_desc: "We rigorously separated calculation and generation to prevent data leakage, sampling realistic financial schemas based on National Statistics.",
+        ds_s1: "Random Schema Sampling",
+        ds_s1_d: "Sample number of goals, expenses, incomes within the range of Korean Youth statistics.",
+        ds_s2: "DP Ground Truth",
+        ds_s2_d: "Calculate exact P_full and E_ratio for each goal using the solver.",
+        ds_s3: "Difficulty Bucketing",
+        ds_s3_d: "Rejection sampling to enforce a 1:1:1 ratio of Feasible / Borderline / Infeasible cases.",
+        ds_s4: "NL Synthesis",
+        ds_s4_d: "Paraphrase the schema into messy natural language using a separate large LLM.",
+        math_title: "📐 Core Metric Formulas",
+        term_sa: "<b>Solving Accuracy.</b> A strict metric that grants 1 point ONLY if the estimated values match the deterministic DP truth within a ±0.05 margin for ALL financial goals (g) in a given case.",
+        term_er: "<b>Execution Rate.</b> The percentage of cases where the LLM successfully generated a structurally valid JSON schema allowing the DP solver to actually run.",
+        design_title: "💡 Design Rationale",
+        rsn1_h: "Why the Deterministic DP Solver? ",
+        rsn1_d: "Youth policy products involve highly complex non-linear constraints like contribution limits, maturity locks, and tax exemptions that LLMs mathematically fail to infer. Only an optimization algorithm (DP) can extract absolute ground truth without over-optimism.",
+        rsn2_h: "Why Self-correction? ",
+        rsn2_d: "Even if LLMs only fill JSON schemas without writing code, unit errors or omissions are inevitable. Instead of crashing at runtime, a rule-based validator immediately feeds the error back, forcing the LLM to correct its own schema, massively boosting the Execution Rate.",
+        sec4_title: "4. Key Results (KPIs)",
+        chart1_t: "Accuracy (SA) & Exec Rate (ER) by Condition",
+        chart2_t: "SA Drop by Number of Goals (Complexity)",
+        chart3_t: "SA by Feasibility Bucket",
+        insight_t: "Analytical Insights",
+        in1: "The LLM+DP hybrid model (B) statistically significantly outperforms pure LLM (A).",
+        in2: "<b>Self-correction</b> loops drastically improve the Execution Rate (ER) by fixing syntax errors.",
+        in3: "As the number of goals increases, pure LLM accuracy plummets, while the DP solver maintains robustness.",
+        stats_t: "📈 Statistical Significance & Estimation Error",
+        stat_mcnemar_d: "Paired comparison — p ≪ 0.001, highly significant",
+        stat_ci_d: "Bootstrap CI of the SA difference, excludes zero",
+        stat_mae_d: "Mean absolute error of E_ratio roughly halved",
+        stat_rec_d: "Recovered 302 of 448 B_off execution failures → higher ER",
+        sec_run_title: "6. Reproduction",
+        run_note: "See the repository's <b>README.md</b> for the full setup, run, and reproduction steps.",
+        sec6_title: "5. Deep Analysis & Conclusion",
+        res_ana_title: "🔍 Deep Dive into the Results",
+        r1_h: "Limits of Pure LLM (A): ",
+        r1_d: "Pure LLMs constantly miss exact values by a margin, leading to low Solving Accuracy. As the number of goals reaches 2 or more, their calculation capability collapses to near 0%.",
+        r2_h: "Dichotomous Behavior & Self-correction (B): ",
+        r2_d: "The hybrid model (B) shows dichotomous behavior: if schema extraction succeeds, it hits the exact ground truth. Self-correction crucially recovers syntax errors, rocketing the Execution Rate (ER) and thus the overall SA.",
+        r3_h: "Feasibility Difficulty: ",
+        r3_d: "Path B heavily dominates in 'Feasible' buckets, but 'Borderline' cases remain the hardest to confidently evaluate across all conditions.",
+        conc_title: "🏁 Conclusion & Future Work",
+        conc_desc: "This study quantitatively proves that forcing small local LLMs to calculate math is suboptimal. Instead, restricting the LLM to 'Autoformulation' (language understanding) and delegating calculation to a deterministic optimization algorithm (DP Solver) is the optimal architecture to eliminate hallucination and over-optimism in multi-goal personal finance.",
+        future_desc: "<b>[Future Work]</b> Advancing from sequential approximations to full Joint-DP optimization, scaling complexity to 4+ goals, and evaluating against real-world user query logs.",
+        diff: "B−A Diff"
+      }
+    };
+
+    let currentLang = 'ko';
+
+    function setLang(lang) {
+      currentLang = lang;
+      document.getElementById('btn-ko').className = lang === 'ko' ? 'active' : '';
+      document.getElementById('btn-en').className = lang === 'en' ? 'active' : '';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[lang][key]) { el.innerHTML = i18n[lang][key]; }
+      });
+      renderKPIs();
+      renderStats();
+      renderCharts();
+    }
+
+    Chart.defaults.color = '#8b949e';
+    Chart.defaults.borderColor = 'rgba(48, 54, 61, 0.5)';
+    Chart.defaults.font.family = "'Inter', 'Noto Sans KR', sans-serif";
+
+    let chartInstances = {};
+
+    function renderKPIs() {
+      const S = window.SUMMARY;
+      if (!S) return;
+      const pc = x => x == null ? "–" : (100 * x).toFixed(1);
+      const ci = S.ci_Boff_minus_A;
+      const kpis = [
+        { label: "SA (A)", val: pc(S.conditions.A.SA), unit: "%" },
+        { label: "SA (B)", val: pc(S.conditions.B_off.SA), unit: "%" },
+        { label: "SA (B + Self-Correct)", val: pc(S.conditions.B_on.SA), unit: "%" },
+        { label: i18n[currentLang].diff, val: "+" + pc(ci.point), unit: "%" }
+      ];
+      document.getElementById('kpis').innerHTML = kpis.map(k => `
+        <div class="kpi-card">
+          <div class="kpi-title">${k.label}</div>
+          <div class="kpi-value">${k.val}<span>${k.unit}</span></div>
+        </div>
+      `).join('');
+    }
+
+    function renderStats() {
+      const S = window.SUMMARY;
+      if (!S) return;
+      const pc = x => (100 * x).toFixed(1);
+      const p = S.mcnemar && S.mcnemar.A_vs_Boff ? S.mcnemar.A_vs_Boff.p : null;
+      let pStr = "–";
+      if (p != null) {
+        const exp = Math.floor(Math.log10(p));
+        const man = (p / Math.pow(10, exp)).toFixed(1);
+        pStr = "p = " + man + "×10^" + exp;
+      }
+      const ci = S.ci_Boff_minus_A;
+      const setT = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+      setT('stat-mcnemar', pStr);
+      if (ci) setT('stat-ci', "+" + pc(ci.point) + "%  [" + pc(ci.lo) + ", " + pc(ci.hi) + "]");
+      setT('stat-mae', S.conditions.A.mean_dE.toFixed(3) + " → " + S.conditions.B_off.mean_dE.toFixed(3));
+    }
+
+    function createOrUpdateChart(id, config) {
+      if(chartInstances[id]) { chartInstances[id].destroy(); }
+      const ctx = document.getElementById(id).getContext('2d');
+      chartInstances[id] = new Chart(ctx, config);
+    }
+
+    function renderCharts() {
+      const S = window.SUMMARY;
+      if (!S) return;
+      const L_ko = { A: "A (LLM Only)", B_off: "B (LLM+DP)", B_on: "B+자가수정" };
+      const L_en = { A: "A (LLM Only)", B_off: "B (LLM+DP)", B_on: "B+Self-Correct" };
+      const L = currentLang === 'ko' ? L_ko : L_en;
+      const C = ["A", "B_off", "B_on"];
+      const col = { A: "#4b5563", B_off: "#0284c7", B_on: "#38bdf8" };
+
+      const baseOptions = {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } },
+        scales: {
+          y: { beginAtZero: true, max: 1, ticks: { callback: v => (v * 100) + '%' }, grid: { borderDash: [2, 4] } },
+          x: { grid: { display: false } }
+        }
+      };
+
+      createOrUpdateChart('c1', {
+        type: 'bar',
+        data: {
+          labels: C.map(c => L[c]),
+          datasets: [
+            { label: 'SA (Accuracy)', data: C.map(c => S.conditions[c].SA), backgroundColor: '#38bdf8', borderRadius: 4 },
+            { label: 'ER (Exec Rate)', data: C.map(c => S.conditions[c].ER), backgroundColor: 'rgba(56,189,248,0.3)', borderRadius: 4 }
+          ]
+        },
+        options: baseOptions
+      });
+
+      const ng = Object.keys(S.by_ngoals).sort();
+      createOrUpdateChart('c2', {
+        type: 'bar',
+        data: {
+          labels: ng.map(n => n + (currentLang==='ko'?'개':' Goals')),
+          datasets: C.map(c => ({ label: L[c], data: ng.map(g => S.by_ngoals[g][c]), backgroundColor: col[c], borderRadius: 4 }))
+        },
+        options: baseOptions
+      });
+
+      const bk = ["feasible", "borderline", "infeasible"].filter(b => S.by_bucket[b]);
+      createOrUpdateChart('c3', {
+        type: 'bar',
+        data: {
+          labels: bk,
+          datasets: C.map(c => ({ label: L[c], data: bk.map(b => S.by_bucket[b][c]), backgroundColor: col[c], borderRadius: 4 }))
+        },
+        options: baseOptions
+      });
+    }
+
+    window.onload = function() {
+      if (window.MathJax) { MathJax.typesetPromise(); }
+      setLang('ko');
+    };
+  </script>
+</body>
+</html>
