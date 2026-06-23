@@ -409,11 +409,13 @@ Optimal Portfolio Choice.'' \textit{Journal of Portfolio Management}, 19(2:6--11
 데이터 KOSPI 지수(\texttt{KS11})$\cdot$KOSEF 국고채10년 ETF(\texttt{148070}) 월수익률 125개월; 로컬 LLM 서빙 Ollama(Gemma 4-12B, 4-bit).
 \end{enumerate}
 
-\section*{AI 도구 사용 명시}
-\small \textbf{사용 도구}: 대화형 AI 어시스턴트(Claude)를 설계 토론, 코드 작성·디버깅(vibe coding),
-데이터셋의 자연어 패러프레이즈 생성에 사용하였다. \textbf{검증·수정 방법}: 모든 코드는 테스트 주도
-개발로 작성하여 단위테스트(95개)로 동작을 검증하였고, DP 솔버는 폐형식해·몬테카를로·민감도로 교차
-검증하였다. \textbf{평가의 무결성}: 정답(gold)은 LLM이 아니라 결정론 코드로 계산하고 채점도 결정론적
-규칙으로 수행하여(LLM-judge 미사용), NL 생성 모델과 피실험 모델을 분리해 누수를 차단하였다. 저자는
-제출 자료의 모든 구성요소를 이해·검증하였으며 AI가 생성한 산출물을 무비판적으로 제출하지 않았다.
+\section*{코드 및 AI 도구 사용 명시}
+\small
+\textbf{코드 저장소}: \url{https://github.com/See-Y/AIFinance-TermProject}
+
+\textbf{AI 도구 사용}: (1) 자잘한 코딩 구현에는 Claude를 사용했으며, 환각을 차단하기 위해 테스트 주도
+개발(TDD) 방식으로 코딩하였다. (2) 인터랙티브 HTML 제작에는 Gemini를 사용하였다. (3) 데이터셋의 자연어
+변환에는 Haiku$\cdot$Gemini$\cdot$GPT를 섞어 사용하여 말투를 다양화하고 데이터셋을 늘렸다. 한편 정답(gold)은
+LLM이 아니라 결정론 코드로 계산하고 채점도 결정론 규칙으로 수행하여(LLM-judge 미사용) 평가의 무결성을
+확보하였다.
 \end{document}
