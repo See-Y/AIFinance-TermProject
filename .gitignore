@@ -1,10 +1,10 @@
+# ── Python / tooling ──
 __pycache__/
 *.pyc
 .pytest_cache/
 pytest-cache-files-*
 .coverage
-.venv/
-.ipynb_checkpoints/
 .coverage.*
-legacy/_archive/
-_probedir/
+*.coverage*
+.venv/
+.ip

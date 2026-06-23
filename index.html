@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GBWM Autoformulation × DP Solver</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script id="inline-data">
+window.SUMMARY = {"n": 1277, "generated": "2026-06-23 13:00", "conditions": {"A": {"n": 1277, "SA": 0.03523884103367267, "ER": 1.0, "mean_dE": 0.14162279374684822}, "B_off": {"n": 1277, "SA": 0.2090837901331245, "ER": 0.6491777603758809, "mean_dE": 0.07819231287739008}, "B_on": {"n": 1277, "SA": 0.2678151918559123, "ER": 0.8786217697729053, "mean_dE": 0.08037048910325059}}, "by_bucket": {"borderline": {"A": 0.007042253521126761, "B_off": 0.13849765258215962, "B_on": 0.18309859154929578}, "feasible": {"A": 0.053864168618266976, "B_off": 0.37236533957845436, "B_on": 0.4707259953161593}, "infeasible": {"A": 0.04481132075471698, "B_off": 0.11556603773584906, "B_on": 0.14858490566037735}}, "by_ngoals": {"1": {"A": 0.079002079002079, "B_off": 0.19542619542619544, "B_on": 0.25571725571725573}, "2": {"A": 0.007075471698113208, "B_off": 0.14386792452830188, "B_on": 0.19103773584905662}, "3": {"A": 0.010752688172043012, "B_off": 0.3010752688172043, "B_on": 0.3709677419354839}}, "by_factor": {"locked": {"0": {"A": 0.039473684210526314, "B_off": 0.23464912280701755, "B_on": 0.26535087719298245}, "1": {"A": 0.035343035343035345, "B_off": 0.22661122661122662, "B_on": 0.29313929313929316}, "2": {"A": 0.029411764705882353, "B_off": 0.15, "B_on": 0.23529411764705882}}, "expenses": {"1": {"A": 0.02553191489361702, "B_off": 0.17659574468085107, "B_on": 0.2297872340425532}, "2": {"A": 0.03526448362720403, "B_off": 0.23929471032745592, "B_on": 0.28211586901763225}, "3": {"A": 0.046341463414634146, "B_off": 0.21707317073170732, "B_on": 0.2975609756097561}}, "incomes": {"1": {"A": 0.02694136291600634, "B_off": 0.26148969889064977, "B_on": 0.3375594294770206}, "2": {"A": 0.043343653250773995, "B_off": 0.15789473684210525, "B_on": 0.1996904024767802}}, "pref": {"all": {"A": 0.02650602409638554, "B_off": 0.20963855421686747, "B_on": 0.26024096385542167}, "none": {"A": 0.037209302325581395, "B_off": 0.2116279069767442, "B_on": 0.29069767441860467}, "some": {"A": 0.041666666666666664, "B_off": 0.20601851851851852, "B_on": 0.2523148148148148}}}, "mcnemar": {"A_vs_Boff": {"b": 23, "c": 245, "stat": 182.24253731343285, "p": 1.5696390849534535e-41}, "Boff_vs_Bon": {"b": 8, "c": 83, "stat": 60.175824175824175, "p": 8.67512116538785e-15}}, "ci_Boff_minus_A": {"point": 0.17384494909945183, "lo": 0.14956930305403288, "hi": 0.19733750978856696}};
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    /* CSS Variables & Reset */
+    :root {
+      --bg-color: #0d1117;
+      --text-main: #e6edf3;
+      --text-muted: #8b949e;
+      --accent-glow: #38bdf8;
+      --accent-deep: #0284c7;
+      --card-bg: rgba(22, 27, 34, 0.6);
+      --card-border: rgba(48, 54, 61, 0.8);
+      --success: #3fb950;
+      --warning: #d29922;
+      --danger: #f85149;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    /* Background Glow Effect */
+    .bg-glow {
+      position: fixed;
+      top: -20%; left: -10%;
+      width: 50vw; height: 50vw;
+      background: radial-gradient(circle, rgba(56,189,248,0.15) 0%, rgba(13,17,23,0) 70%);
+      border-radius: 50%;
+      z-index: -1;
+      pointer-events: none;
+    }
+    /* Layout */
+    .container { max-width: 1080px; margin: 0 auto; padding: 40px 24px 100px; }
+    
+    /* Header & Navbar */
+    header {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      margin-bottom: 60px;
+    }
+    .title-area h1 {
+      font-size: 36px; font-weight: 800; line-height: 1.3;
+      background: linear-gradient(90deg, #fff, var(--accent-glow));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+    }
+    .title-area p { color: var(--text-muted); font-size: 16px; }
+    
+    .status-pill {
+      display: inline-block; padding: 4px 12px; border-radius: 999px;
+      background: rgba(56,189,248,0.1); border: 1px solid var(--accent-glow);
+      color: var(--accent-glow); font-size: 13px; font-weight: 600; margin-top: 10px;
+    }
+    
+    /* Lang Toggle */
+    .lang-toggle {
+      display: flex; background: rgba(255,255,255,0.05); border: 1px solid var(--card-border);
+      border-radius: 8px; overflow: hidden; cursor: pointer;
+    }
+    .lang-toggle button {
+      background: none; border: none; color: var(--text-muted);
+      padding: 6px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .lang-toggle button.active {
+      background: var(--accent-deep); color: #fff;
+    }
+
+    /* Typography */
+    h2 {
+      font-size: 24px; margin: 60px 0 20px; font-weight: 700;
+      display: flex; align-items: center; gap: 10px;
+    }
+    h2::before {
+      content: ''; display: block; width: 4px; height: 24px;
+      background: var(--accent-glow); border-radius: 2px;
+    }
+
+    /* Cards (Glassmorphism) */
+    .card {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      backdrop-filter: blur(12px); border-radius: 16px; padding: 24px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media(max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+    
+    /* 4-Panel Comic (Motivation) */
+    .comic-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 20px;
+    }
+    @media(max-width: 900px) { .comic-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media(max-width: 500px) { .comic-grid { grid-template-columns: 1fr; } }
+    .comic-panel {
+      background: rgba(255,255,255,0.03); border: 1px solid var(--card-border);
+      border-radius: 12px; padding: 20px; text-align: center;
+      transition: transform 0.3s ease, border-color 0.3s;
+      position: relative;
+    }
+    .comic-panel:hover { transform: translateY(-5px); border-color: var(--accent-glow); }
+    .comic-panel .panel-num {
+      position: absolute; top: -10px; left: -10px;
+      background: var(--accent-deep); width: 28px; height: 28px;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-weight: bold; font-size: 14px; color: #fff;
+    }
+    .comic-icon { height: 80px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px;}
+    .comic-icon svg { width: 48px; height: 48px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+    .comic-title { font-weight: 700; color: var(--accent-glow); margin-bottom: 8px; font-size: 16px;}
+    .comic-desc { font-size: 14px; color: var(--text-muted); }
+
+    /* Flow Diagram / Pipeline Tree */
+    .pipeline-container { display: flex; flex-direction: column; align-items: center; padding: 20px 0; font-size: 13px; }
+    .pl-box { background: var(--card-bg); border: 1px solid var(--card-border); padding: 12px 16px; border-radius: 8px; text-align: center; position: relative; z-index: 2;}
+    .pl-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; font-weight: 600; text-transform: uppercase; }
+    .pl-title { font-weight: 700; color: #fff; }
+    .pl-desc { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+    .pl-split { width: 2px; height: 30px; background: var(--card-border); }
+    .pl-branches { display: flex; gap: 40px; position: relative; }
+    .pl-branches::before { content:''; position:absolute; top:0; left: 25%; right: 25%; height: 2px; background: var(--card-border); }
+    .pl-branch { display: flex; flex-direction: column; align-items: center; flex: 1; padding-top: 20px; position: relative;}
+    .pl-branch::before { content:''; position:absolute; top:0; width: 2px; height: 20px; background: var(--card-border); }
+    .pl-path-label { position: absolute; top: -10px; background: var(--bg-color); padding: 0 8px; color: var(--accent-glow); font-weight: 700; font-size: 12px;}
+    
+    .pl-input { border-color: var(--text-muted); }
+    .pl-a { border-color: var(--text-muted); }
+    .pl-b { border-color: var(--accent-deep); }
+    .pl-solver { border-color: var(--accent-glow); background: rgba(56,189,248,0.1); width: 100%;}
+    
+    .pl-sub-split { width: 2px; height: 20px; background: var(--card-border); }
+    .pl-sub-branches { display: flex; gap: 20px; position: relative; }
+    .pl-sub-branches::before { content:''; position:absolute; top:0; left: 25%; right: 25%; height: 2px; background: var(--card-border); }
+    .pl-sub-branch { display: flex; flex-direction: column; align-items: center; flex: 1; padding-top: 20px; position: relative;}
+    .pl-sub-branch::before { content:''; position:absolute; top:0; width: 2px; height: 20px; background: var(--card-border); }
+    .pl-boff { border-color: var(--warning); border-style: dashed; }
+    .pl-bon { border-color: var(--success); }
+    .pl-feedback-loop { margin-top: 8px; font-size: 11px; color:

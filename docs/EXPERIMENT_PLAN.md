@@ -58,8 +58,8 @@ PYTHONPATH=code python3 -m dataset.make --per-bucket 3 [--search-imax 300 --fina
 
 # [반복] 자라는 동안 계속:
 PYTHONPATH=code python3 -m dataset.batches          # NL 미수령 케이스만 배치 emit(증분·중복방지)
-#   → data/render/batch_*.txt 를 LLM에 → {"id","nl"} JSONL 을 data/nl_in/<모델>.jsonl 로 저장
-PYTHONPATH=code python3 -m dataset.ingest           # NL 병합 → data/dataset.jsonl
+#   → code/data/render/batch_*.txt 를 LLM에 → {"id","nl"} JSONL 을 code/data/nl_in/<모델>.jsonl 로 저장
+PYTHONPATH=code python3 -m dataset.ingest           # NL 병합 → code/data/dataset.jsonl
 PYTHONPATH=code python3 -m experiment.run --model gemma4:12b   # 완료 건 skip, 새 건만 append(재개)
 PYTHONPATH=code python3 -m experiment.analyze       # 현재까지 SA·ER·McNemar·CI
 ```
@@ -89,4 +89,4 @@ PYTHONPATH=code python3 -m experiment.analyze       # 현재까지 SA·ER·McNem
 합성 케이스 외적타당도(인간/실제 소수셋으로 보강) · 소표본 → CI · LLM 비결정성 → 시드·CI.
 
 ## 10. 인용
-Das-Ostrov(GBWM DP) · OptiMUS·NL4Opt(autoformulation 평가) · Ledoit-Wolf(Σ) · Chopra-Ziemba(μ오차 지배). 상세 `prior_art.md`.
+Das-Ostrov(GBWM DP) · OptiMUS·NL4Opt(autoformulation 평가) · Ledoit-Wolf(Σ) · Chopra-Ziemba(μ오차 지배). 상세 
