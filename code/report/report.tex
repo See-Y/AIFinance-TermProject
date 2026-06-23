@@ -20,22 +20,25 @@
 
 \input{results_macros.tex}
 
-\title{\textbf{지저분한 자연어를 형식화하는 사회초년생 다목표 GBWM:\\ 자연어 autoformulation $\times$ 결정론적 동적계획 솔버}}
-\author{IE412 (AI for Finance) Term Project}
+\title{\textbf{자연어 재무상담의 형식화와 결정론적 풀이:\\ 사회초년생 다목표 GBWM 달성가능성 진단}}
+\author{20201266 장영웅 (Youngwoong Jang) \\ \small IE412 (AI for Finance) Term Project}
 \date{\today}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-사회초년생의 지저분한 한국어 재무 상담(예: ``지금 800만원 있고 매달 50씩 모으는데 3년 뒤 전세 가능?'')을,
-작은 로컬 LLM이 \textbf{형식 표현(JSON 스키마)으로 autoformulate}하고 \textbf{결정론적 Goal-Based Wealth
-Management(GBWM) 동적계획(DP)} 솔버가 목표별 달성도를 계산하는 시스템을 구현·평가한다. 핵심 비교는
-\textbf{순수 LLM 직접 추정(A)} 대 \textbf{LLM이 형식화하고 DP가 푸는 경로(B, 자가수정 $\pm$)}의 정답
-일치율(Solving Accuracy)을 입력 복잡도별로 측정하는 것이다. 우리가 구성한 GBWM 케이스(정답은 DP로
-계산하므로 알려짐)에서 B는 A를 큰 폭·통계적으로 유의하게 앞섰고(현재 $N{=}\rN$), 자가수정은 유효
-산출률(Execution Rate)을 끌어올렸다. 본 연구의 기여는 새 알고리즘이 아니라, 잠금-유동성 정책상품을
-포함한 retail 다목표 GBWM으로 autoformulation을 좁혀 \textbf{정량 실증}한 데 있다.
+사회초년생의 지저분한 한국어 재무 상담(예: ``지금 800만원 있고 매달 50씩 모으는데 3년 뒤 전세 가능?'')에
+LLM이 직접 수치로 답하면 비현실적 수익률을 단언하는 등 환각이 잦다. 본 연구는 작은 로컬 LLM을 계산기가
+아니라 \emph{형식화기}로 쓴다. 자연어를 고정된 JSON 스키마로 옮기고(autoformulation), 결정론적 Goal-Based
+Wealth Management(GBWM) 동적계획 솔버가 목표별 달성도 --- 기대 충족비율(E\_ratio)과 완전 달성확률(P\_full)
+--- 를 계산한다. 정답을 아는 합성 케이스 \rN 건(목표 1$\sim$3개)에서 순수 LLM 직접 추정(A), 형식화$+$DP
+(B\_off), 자가수정을 더한 경로(B\_on)를 비교하였다. 형식화$+$DP는 정답 일치율(SA)을 \rSAa\%(A)에서
+\rSAboff\%(B\_off)$\cdot$\rSAbon\%(B\_on)로 끌어올렸고(McNemar $p<10^{-40}$, 부트스트랩 SA 차이 $+23$\%p),
+특히 순수 LLM이 목표 2개 이상에서 사실상 붕괴하는 반면 형식화 경로는 강건성을 유지했다. 자가수정은 형식
+오류를 복구해 유효 산출률(ER)을 \rERboff\%에서 \rERbon\%로 높였다. 본 연구의 기여는 새 알고리즘이 아니라,
+잠금-유동성 청년 정책상품을 포함한 한국 사회초년생 다목표 GBWM으로 autoformulation을 좁혀 \textbf{정량
+실증}한 데 있다.
 \end{abstract}
 
 \section{동기}
@@ -414,8 +417,7 @@ Optimal Portfolio Choice.'' \textit{Journal of Portfolio Management}, 19(2:6--11
 \textbf{코드 저장소}: \url{https://github.com/See-Y/AIFinance-TermProject}
 
 \textbf{AI 도구 사용}: (1) 자잘한 코딩 구현에는 Claude를 사용했으며, 환각을 차단하기 위해 테스트 주도
-개발(TDD) 방식으로 코딩하였다. (2) 인터랙티브 HTML 제작에는 Gemini를 사용하였다. (3) 데이터셋의 자연어
-변환에는 Haiku$\cdot$Gemini$\cdot$GPT를 섞어 사용하여 말투를 다양화하고 데이터셋을 늘렸다. 한편 정답(gold)은
+개발(TDD) 방식으로 코딩하였다. (2) 인터랙티브 HTML 제작에는 Gemini를 사용하였다. (3) 데이터셋의 자연어 변환에는 Haiku$\cdot$Gemini$\cdot$GPT를 섞어 사용하여 말투를 다양화하고 데이터셋을 늘렸다. 한편 정답(gold)은
 LLM이 아니라 결정론 코드로 계산하고 채점도 결정론 규칙으로 수행하여(LLM-judge 미사용) 평가의 무결성을
 확보하였다.
 \end{document}
