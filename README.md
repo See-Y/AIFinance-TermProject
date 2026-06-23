@@ -38,5 +38,12 @@ PYTHONPATH=code python3 -m experiment.analyze                 # 현재까지 결
 PYTHONPATH=code pytest tests/        # 전부 그린
 ```
 
+
+## 제출 산출물
+- **보고서(PDF)**: `code/report/report.pdf` (LaTeX 소스 `report.tex`; `xelatex report.tex`로 재컴파일)
+- **인터랙티브 웹페이지**: `code/report/index.html` (전 과정·실행법·라이브 차트)
+- **결과 갱신**: `PYTHONPATH=code python -m experiment.report` → 그림·표·숫자 재생성 후 위 둘 갱신
+- 설계 단일 출처 `docs/EXPERIMENT_PLAN.md`, 선행연구 `docs/prior_art.md`
+
 ## 기타 문서
 `docs/prior_art.md`(선행연구·신규성) · `docs/gbwm_autoformulation.md`(형식 근거) · `docs/appendix/`(청년정책·과제명세) · 옛 반복 문서는 `legacy/`.
